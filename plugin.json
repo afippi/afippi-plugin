@@ -33,6 +33,7 @@
       },
       "review": {
         "commerce": false,
+        "demo_recording_url": "https://youtu.be/Ck__zLSK5Qw",
         "test_cases": {
           "positive": [
             {
