@@ -44,6 +44,8 @@ Necesitás una cuenta de Afippi con la suscripción activa o en período de prue
   guardás el CUIT, la clave sirve una hora y después se borra.
 - La clave fiscal solo se guarda, cifrada, si pedís guardar el CUIT en tu
   cuenta.
+- `submit_feedback` le manda al equipo de Afippi un comentario corto cuando una
+  herramienta falla o falta, sin datos de tus clientes.
 - Afippi no presenta ni paga nada en ARCA. Para leer un servicio que no está
   adherido, lo adhiere, como en su sincronización diaria; una clave vencida no
   la renueva.
@@ -54,5 +56,8 @@ Necesitás una cuenta de Afippi con la suscripción activa o en período de prue
 
 - `skills/afippi/`: cómo elegir entre los datos guardados y la lectura en el
   momento, qué trae cada servicio y guías para tareas contables frecuentes.
-- `.claude-plugin/` y `.mcp.json`: manifiesto, marketplace, ícono y conector
-  para Claude.
+- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` y `.mcp.json`:
+  manifiesto, marketplace y conector para Claude.
+- `plugin.json` y `mcp.json`: manifiesto, conector y datos de revisión para
+  ChatGPT.
+- `assets/`: el logo.
