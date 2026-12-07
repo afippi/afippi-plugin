@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "afippi": {
+      "type": "http",
+      "url": "https://mcp.afippi.com"
+    }
+  }
+}

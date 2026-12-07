@@ -1,0 +1,17 @@
+{
+  "name": "afippi",
+  "owner": {
+    "name": "Afippi",
+    "url": "https://afippi.com"
+  },
+  "metadata": {
+    "description": "El plugin de Afippi para consultar ARCA (ex AFIP) desde Claude."
+  },
+  "plugins": [
+    {
+      "name": "afippi",
+      "source": "./",
+      "description": "Consultá ARCA (ex AFIP) desde una conversación: comprobantes, IVA, deudas, planes de pago y notificaciones de los clientes de tu estudio, monotributistas, responsables inscriptos y sociedades."
+    }
+  ]
+}

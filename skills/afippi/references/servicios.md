@@ -1,0 +1,320 @@
+# Datos de cada servicio
+
+Lo que trae `data` en cada `consultar_*` y en cada `resumir_*`. Los nombres de los campos son los que
+devuelve la herramienta. Las fechas vienen en formato ISO 8601 y los importes
+como números.
+
+## Contenido
+
+- [Mis Comprobantes](#mis-comprobantes)
+- [Libro IVA Digital](#libro-iva-digital)
+- [DDJJ de IVA](#ddjj-de-iva)
+- [Mis Retenciones](#mis-retenciones)
+- [CCMA](#ccma)
+- [Sistema de Cuentas Tributarias](#sistema-de-cuentas-tributarias)
+- [Mis Facilidades](#mis-facilidades)
+- [Sistema Registral](#sistema-registral)
+- [Domicilio Fiscal Electrónico](#domicilio-fiscal-electrónico)
+- [Liquidaciones de granos](#liquidaciones-de-granos)
+- [Liquidaciones de hacienda](#liquidaciones-de-hacienda)
+
+## Mis Comprobantes
+
+`consultar_mis_comprobantes` → `{ recibidos, emitidos }`. El rango filtra por
+fecha de emisión.
+
+Campos de cada comprobante:
+
+- `fechaDeEmision`, `tipo` (código de comprobante de ARCA), `puntoDeVenta`,
+  `numeroDesde`, `numeroHasta`, `codigoAutorizacion` (CAE).
+- `moneda`, `tipoCambio`, `impTotal` (en la moneda del comprobante).
+- `impNetoGravadoTotal`, `impNetoNoGravado`, `impOpExentas`, `otrosTributos`,
+  `iva` (total de IVA).
+- Apertura por alícuota: `impNetoGravadoIva0`, `impNetoGravadoIva2,5`, `iva25`,
+  `impNetoGravadoIva5`, `iva5`, `impNetoGravadoIva10,5`, `iva10,5`,
+  `impNetoGravadoIva21`, `iva21`, `impNetoGravadoIva27`, `iva27`.
+- En recibidos: `tipoDocEmisor`, `nroDocEmisor`, `denominacionEmisor`,
+  `tipoDocReceptor`, `nroDocReceptor`.
+- En emitidos: `tipoDocReceptor`, `nroDocReceptor`, `denominacionReceptor`.
+
+Respondido por Afippi (`source: "afippi"`):
+
+- Vienen en `null` el CAE, toda la apertura por alícuota y, en recibidos,
+  `tipoDocEmisor`, `tipoDocReceptor` y `nroDocReceptor`. Para la apertura por
+  alícuota usar el Libro IVA.
+- `moneda` viene normalizada (`ARS`, `USD`, `EUR`…); ARCA en el momento
+  devuelve su propio código (`PES`, `DOL`, `$`…).
+- Las notas de crédito figuran con importe positivo: el signo lo da `tipo`.
+
+`resumir_mis_comprobantes` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una entrada de
+`data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt` (última lectura
+exitosa), `errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde` y
+`datosHasta` (AAAA-MM-DD, los días que Afippi tiene sincronizados), `totales` y,
+con `incluirMeses`, `meses`. Todos los importes en pesos, con las notas de
+crédito restadas.
+
+- `totales.emitidos` y `totales.recibidos`: `cantidad` (notas de crédito
+  incluidas), `cantidadNotasCredito`, `enMonedaExtranjera` (cuántos
+  comprobantes se convirtieron con su tipo de cambio), `netoGravado`,
+  `netoNoGravado`, `exento`, `neto` (la suma de esos tres), `otrosTributos`,
+  `iva` y `bruto` (el total como lo informa ARCA; en facturas C, lo único
+  informado).
+- `totales.ivaDebito` (IVA de los emitidos), `totales.ivaCredito` (IVA
+  discriminado en los recibidos) y `totales.ivaSaldoTecnico` (débito menos
+  crédito), sumados solo de los meses con datos.
+- `totales.mesesSinDatos` (meses del rango fuera de `datosDesde`–`datosHasta`)
+  y `totales.mesesParciales` (meses sincronizados solo hasta `datosHasta`).
+- Cada mes de `meses`: `mes` (AAAA-MM, por fecha de emisión), `estado`
+  (`completo`, `parcial` o `sinDatos`), `emitidos` y `recibidos` con `neto`,
+  `iva`, `otrosTributos` y `bruto`, e `ivaSaldoTecnico`. Trae todos los meses
+  del rango: en cero los que no tienen comprobantes y en `null` los `sinDatos`;
+  viene vacío cuando `totales` es `null`.
+- `bruto` puede no coincidir con `neto + iva + otrosTributos`. Las facturas B y
+  C recibidas llegan sin IVA discriminado: suman a `bruto` pero no a `neto` ni
+  a `iva`. Las liquidaciones de servicios públicos traen bonificaciones o
+  subsidios que dejan `bruto` por debajo de la suma de sus partes. No presentar
+  esa diferencia como un error.
+- Lo que factura un monotributista está en `bruto`, no en `neto`: las facturas
+  C no informan neto. `bruto` de un mes puede ser negativo si las notas de
+  crédito superan lo facturado.
+- `ivaSaldoTecnico` no es el crédito fiscal computable ni el saldo de la DDJJ,
+  que arrastra saldos de períodos anteriores: presentarlo como una estimación
+  desde comprobantes. Para el saldo declarado, `consultar_ddjj_iva` de cada
+  CUIT. En un monotributista no tiene sentido: no presentarlo.
+
+## Libro IVA Digital
+
+`consultar_libro_iva` → `{ presentaciones }`. Cada elemento es una presentación
+del Libro IVA (F. 2083 o F. 2084) de un período:
+
+- `presentacion`: `periodoFiscal` (AAAAMM), `secuencia` (cada rectificativa
+  toma la siguiente), `formulario`, `version`, `nroTransaccion`,
+  `fechaPresentacion` y los totales: `ventasNetoGravado`,
+  `ventasExentoNoGravado`, `ventasDebitoFiscal`, `comprasNetoGravado`,
+  `comprasExentoNoGravado`, `comprasCreditoFiscal`, los mismos para notas de
+  crédito (`notasCreditoVentas…`, `notasCreditoCompras…`),
+  `operacionesExportacion`, `ajustesDebitoFiscal`, `ajustesCreditoFiscal`,
+  `operacionesSinCreditoFiscal`, `creditoFiscalComputable`.
+- `ventas`, `ventasAnuladas`, `compras`, `comprasAnuladas`: los comprobantes de
+  la presentación, con fecha, tipo, punto de venta, número, contraparte, importe
+  total y netos e IVA por alícuota.
+
+Para un período con rectificativas vale la de `secuencia` más alta. Una
+presentación que ARCA no deja abrir (F. 2084, o una que da error en el portal)
+trae los datos de la presentación sin totales ni comprobantes.
+
+## DDJJ de IVA
+
+`consultar_ddjj_iva` → `{ presentaciones }`, una por declaración jurada
+presentada (F. 2051, o F. 2002 con solo sus datos de presentación):
+
+- Identificación: `periodoFiscal`, `secuencia`, `formulario`, `version`,
+  `nroTransaccion`, `fechaPresentacion`.
+- Determinación: `totalDebitoFiscal`, `totalCreditoFiscal`,
+  `saldoTecnicoPeriodoAnterior`, `saldoTecnicoAFavorContribuyente`,
+  `saldoTecnicoAFavorArca`.
+- Ingresos directos: `totalRetenciones`, `totalPercepcionesImpositivas`,
+  `totalPercepcionesAduaneras`, `pagosACuenta`,
+  `restitucionesRetencionesPercepciones`,
+  `saldoLibreDisponibilidadPeriodoAnterior`,
+  `saldoLibreDisponibilidadAFavorContribuyente`.
+- Resultado: `saldoAPagar`.
+
+El resto son casilleros del formulario con su número en el nombre
+(`saldoTecnicoContribuyenteC4_13`…). Para un período con rectificativas vale la
+de `secuencia` más alta.
+
+## Mis Retenciones
+
+`consultar_mis_retenciones` → `{ retencionesPercepciones }`. El rango filtra por
+fecha de la retención. Cada una:
+
+- `cuitAgente`, `denominacionAgente` (quien retuvo o percibió).
+- `tipoImpuesto` (impositivas, seguridad social o aduaneras), `codigoImpuesto`,
+  `regimen`, `tipoOperacion` (retención o percepción).
+- `fechaRetencion`, `numeroCertificado`, `importe`.
+- Del comprobante que la originó, cuando ARCA lo informa: `codigoComprobante`,
+  `numeroComprobante`, `fechaComprobante`, `importeComprobante`, `importeBase`.
+
+`resumir_mis_retenciones` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una entrada de
+`data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde` y `datosHasta`
+(AAAA-MM-DD, lo sincronizado), `totales` y, con `incluirMeses`, `meses`.
+
+- `totales` (`null` sin dato): `porImpuesto`, la suma de los meses con datos, y
+  `mesesSinDatos` y `mesesParciales` (AAAA-MM).
+- `meses`: cada mes del rango (AAAA-MM, por fecha de retención) con `estado`
+  (`completo`, `parcial` o `sinDatos`) y su `porImpuesto`, `null` si es
+  `sinDatos`. El mes es el de la retención, no el de la declaración del agente:
+  un mes pasado puede crecer cuando un agente presenta tarde.
+- Cada elemento de `porImpuesto`: `tipoImpuesto` (`imp`, `ss` o `adu`),
+  `codigoImpuesto` e `impuesto`, su nombre (el código solo no alcanza: 217 es
+  impositivo y aduanero), `tipoOperacion` (`retencion` o `percepcion`),
+  `importe` y `cantidadComprobantes`.
+
+## CCMA
+
+`consultar_ccma` → `{ saldos, movimientos }`. Es la cuenta corriente de
+monotributistas y autónomos; Afippi solo la sincroniza para personas físicas.
+
+- `saldos`: `debitBalance` (saldo deudor), `creditBalance` (saldo acreedor) y la
+  apertura de cada uno en obligación mensual y accesorios
+  (`debitObligacionMensual`, `debitAccesorios`, `creditObligacionMensual`,
+  `creditAccesorios`).
+- `movimientos`: toda la cuenta, en el orden en que ARCA la lista (`orden`):
+  `periodo`,
+  `impuesto`, `concepto`, `subconcepto`, `descripcion`, `fechaMovimiento`,
+  `debe`, `haber`, `saldo`.
+
+`resumir_ccma` → `{ data, noGuardados, invalidos, excluidosPorFiltro, pagination }`, una
+entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`errorSincronizacion`, `bloqueosSincronizacion` y `cuenta`, a la fecha de
+`syncedAt` (`null` si nunca se sincronizó o si la última sincronización falló).
+Solo entran personas físicas: una persona jurídica pedida en `cuits` vuelve en
+`invalidos`, porque no tiene CCMA.
+
+- `saldoDeudor` y `saldoAcreedor`, como los informa ARCA, con su apertura en
+  `deudor` y `acreedor`: `obligacionMensual` y `accesorios`. Es la deuda de la
+  cuenta: no reconstruirla sumando movimientos.
+- `ultimoPago`: `fecha` en que pagó e `importe`, todo lo pagado ese día. No
+  cuenta planes de pago ni moratorias.
+- `ultimoPeriodoDevengado`: `periodo` (AAAA-MM) y `vencimiento` de la última
+  obligación mensual. Casi siempre es el mes en curso y no venció: no
+  presentarlo como deuda.
+- Si el texto dice que Afippi no tiene los movimientos de un CUIT, su
+  `ultimoPago` y `ultimoPeriodoDevengado` vienen en `null` porque no se saben:
+  decirlo así, no "sin pagos". Para esos datos, `consultar_ccma`.
+- `data` viene ordenado por `saldoDeudor`, de mayor a menor, con los CUITs sin
+  dato al final. Con `saldoDeudorMinimo`, los que deben menos pasan a
+  `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+- El detalle por período o por impuesto no está en el resumen: es de
+  `consultar_ccma`.
+
+## Sistema de Cuentas Tributarias
+
+`consultar_sct` → `{ deudas, vencimientos, faltasDePresentacion }`.
+
+- `deudas`: `impuesto`, `concepto`, `subconcepto`, `periodo`, `antCuota`,
+  `establecimiento`, `vencimiento`, `saldo`, `intResarcitorios`,
+  `intPunitorios`. `saldo` es solo el capital: el total de una fila es `saldo`
+  más `intResarcitorios` más `intPunitorios`.
+- `vencimientos`: los próximos, con `impuesto`, `periodo`, `vencimiento` y
+  `detalle`.
+- `faltasDePresentacion`: declaraciones juradas que ARCA espera y no recibió,
+  con `impuesto`, `periodo` y `vencimiento`.
+
+`resumir_sct` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una
+entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`errorSincronizacion`, `bloqueosSincronizacion` y, a la fecha de `syncedAt`
+(`null` si nunca se sincronizó o si la última sincronización falló):
+
+- `deuda`: `deudaVencida` (capital vencido más intereses), `capitalVencido`,
+  `interesesResarcitorios`, `interesesPunitorios`, `capitalNoVencido` (incluye
+  las deudas sin vencimiento), `total` (deuda vencida más capital no vencido),
+  `cantidad`, `vencimientoMasAntiguo` y `porImpuesto`: `impuesto`,
+  `deudaVencida`, `capitalNoVencido` y `cantidad`, de mayor a menor deuda
+  vencida.
+- `faltasDePresentacion`: `{ cantidad }`.
+- `proximoVencimiento`: el primero desde el día de `syncedAt`, con `impuesto`,
+  `concepto`, `periodo`, `vencimiento` y `detalle` (pago, presentación o
+  ambos); `null` si no había ninguno. Si un `vencimiento` ya pasó respecto de
+  hoy, decirlo: esa deuda puede estar vencida o pagada desde entonces.
+- `data` viene ordenado por `deudaVencida`, de mayor a menor, con los CUITs sin
+  dato al final. Con `deudaVencidaMinima`, los que deben menos pasan a
+  `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+
+## Mis Facilidades
+
+`consultar_mis_facilidades` → `{ planes, detalle, planesNoListados }`.
+
+- `planes`: resumen de todos los planes: `numero`, `fechaPresentacion`, `tipo`,
+  `cantidadCuotas`, `consolidado` (deuda consolidada), `estadoPresentacion`,
+  `situacion` (Vigente, Cancelado, Caduco…).
+- `detalle`: el plan completo de los pedidos en `planes` o, si no se pidió
+  ninguno, de los que están en situación Vigente. Suma `tipoPlanCodigo`,
+  `fechaConsolidacion`, `cbu`, `causalCaducidad`, `fechaCaducidad` y:
+  - `cuotas`: `numero` (0 es el pago a cuenta), `capital`, `interesFinanciero`,
+    `total`, `estadoCuota` y sus `vencimientos` (`fecha`, `interesResarcitorio`,
+    `total`, `resultado` del débito, `motivoRechazo`).
+  - `obligaciones`: lo que el plan regulariza: `impuesto`, `concepto`,
+    `subconcepto`, `anio`, `mes`, `montoObligacion`, `totalPagosImputados`,
+    `saldoACancelar`.
+- `planesNoListados`: números pedidos que ARCA no lista para ese CUIT.
+
+Una cuota puede tener más de un vencimiento: mirar el `resultado` de cada uno
+para saber si se debitó.
+
+## Sistema Registral
+
+`consultar_sistema_registral` → `monotributista`, `autonomo`, `impuestos` (cada
+uno con `codigo`, `descripcion`, `estado`, `periodo` de alta) y `padron`
+(`mesCierre` del ejercicio y `actividadPrincipal`). Si es monotributista suma
+`monotributoCategory` (la letra) y `monotributoType`.
+
+Afippi lo sincroniza una vez por semana.
+
+## Domicilio Fiscal Electrónico
+
+`consultar_dfe` → `{ comunicaciones }`. Cada una: `id`, `title` (asunto),
+`organism`, `type`, `communicationType` (1 es un mensaje; cualquier otro, una
+notificación), `receivedDate`, `notificationDate`, `arcaStatus` (2 es leída en
+ARCA),
+`hasAttachment`, `mailboxExpirationDate`, `priority`, `seen` y
+`contentAvailable`, que dice si se puede abrir con `consultar_dfe_contenido`.
+
+- `seen` dice si ya se leyó: para un CUIT guardado, si el usuario la leyó en
+  Afippi (o ya estaba leída cuando llegó); leído de ARCA en el momento, si ARCA
+  la marca como leída. En un CUIT guardado, `arcaStatus` no sirve para eso:
+  Afippi la marca leída en ARCA al descargar su contenido.
+
+- Respondido por Afippi trae todas las que Afippi vio alguna vez; leído de ARCA
+  en el momento, solo las de la ventana que ARCA muestra por defecto.
+- `publishedAt` viene en `null` respondido por Afippi.
+
+`resumir_dfe` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una
+entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde`, `datosHasta` y
+`comunicaciones` (`null` si nunca se sincronizó o si la última sincronización
+falló):
+
+- `notificacionesSinVer` y `mensajesSinVer`: las de `seen` falso en
+  `consultar_dfe`. Las ya leídas en ARCA cuando Afippi empezó a sincronizar
+  entran como vistas aunque nadie de la cuenta las haya abierto. No es el estado
+  en ARCA: no decir "sin leer" a secas, sino "sin ver en Afippi".
+- `notificacionSinVerMasAntigua`: fecha de recepción de la Notificación sin ver
+  más vieja; `ultimaRecibida`: la de la comunicación más reciente, vista o no.
+- Las comunicaciones son las recibidas hasta `syncedAt`; lo visto es el estado
+  de hoy en Afippi. `datosDesde` es el día desde el que Afippi sincroniza el
+  DFE: antes puede faltar alguna, pero las sin ver anteriores se cuentan igual.
+  ARCA lista solo unos dos meses, así que si las sincronizaciones se cortaron
+  más que eso (por ejemplo, por bloqueos), puede faltar alguna de ese hueco.
+  Con `datosDesde: null` y `syncedAt` presente, Afippi no sabe desde cuándo
+  sincroniza.
+- `data` viene ordenado por Notificaciones sin ver, después por Mensajes sin
+  ver y después por la Notificación sin ver más antigua, con los CUITs sin dato
+  al final. Con `soloConNotificacionesSinVer`, los que no tienen Notificaciones
+  sin ver pasan a `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+- Para ver las comunicaciones de un CUIT, `consultar_dfe`: no marca nada como
+  visto. Solo `consultar_dfe_contenido` lo hace.
+
+`consultar_dfe_contenido` con el `id` → `{ comunicacion, contenido }`, donde
+`contenido` trae `body` (el texto; `null` si la comunicación es solo un
+adjunto), `notificationDate` y `attachments` (`filename` y `md5` de cada
+adjunto, sin el archivo).
+
+## Liquidaciones de granos
+
+`consultar_liquidaciones_granos` → `{ primariasEmitidas, primariasRecibidas,
+secundariasEmitidas, secundariasRecibidas }`. Solo para CUITs inscriptos en el
+SISA. Cada liquidación trae `coe`, `fecha`, `tipoOperacion`, `estado`, el CUIT y
+la denominación de la contraparte (`cuitVendedor` y `denominacionVendedor`, o
+`cuitEmisor` y `denominacionEmisor`) y, si un ajuste posterior la anuló,
+`contraDocumentoCoe` con el COE de ese ajuste.
+
+## Liquidaciones de hacienda
+
+`consultar_liquidaciones_hacienda` → `{ emitidas, recibidas }`. El rango filtra
+por fecha del comprobante. Cada una: `tipoLiquidacion`, `tipoComprobante`,
+`numeroComprobante`, `fechaComprobante`, `fechaEmision` y la contraparte
+(`cuitReceptor` y `denominacionReceptor` en emitidas, `cuitEmisor` y
+`denominacionEmisor` en recibidas).
