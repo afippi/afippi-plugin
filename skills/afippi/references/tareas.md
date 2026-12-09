@@ -18,6 +18,10 @@ guardado y para uno leído de ARCA en el momento.
    impagas y la próxima fecha de vencimiento. Un plan con cuotas rechazadas está
    en riesgo de caducar: decirlo.
 
+Para varios clientes, `resumir_mis_facilidades` dice qué planes tienen Cuotas
+Impagas, débitos rechazados o caducaron hace poco; con `soloConCuotasImpagas:
+true` si el usuario pide solo los atrasados.
+
 Presentar un total por servicio, no un único total sumado: una deuda del SCT
 puede estar incluida en un plan de Mis Facilidades. Indicar la fecha de cada
 dato.
@@ -72,6 +76,26 @@ clave por cada una.
 
 Informar el acumulado, la categoría actual, cuánto falta para el tope y, si lo
 supera, que corresponde recategorización o que hay riesgo de exclusión.
+
+## IVA a pagar de una cartera de clientes
+
+"¿Cuánto IVA pagan mis clientes este mes?": `resumir_iva`, sin `periodo` (toma
+el mes anterior, que es el que vence este mes), con los `cuits` o filtros del
+pedido y `saldoAPagarMinimo` si pidió solo los que pagan más de un importe.
+El mínimo es inclusivo: si pidió "más de" un importe, sacar de la respuesta y
+del total a los que pagan exactamente ese importe.
+
+1. Seguir con `offset` mientras `pagination.total` supere lo recibido.
+   `totales` ya suma todas las páginas.
+2. Informar el `totales.saldoAPagar`, aclarando si `presentadasSinSaldoAPagar`
+   deja afuera alguna, y, por cliente, el `saldoAPagar` con su
+   débito y crédito fiscal y la `fechaPresentacion`; si la `secuencia` es mayor
+   que 0, que es una rectificativa.
+3. Listar aparte los `sinPresentar` con la fecha de `syncedAt`, los
+   `sinDatos` con su motivo, y no presentar a los `noCorresponde` como
+   deudores: no liquidan IVA.
+4. Para cruzar la DDJJ de un cliente con sus comprobantes, `consultar_libro_iva`
+   de ese CUIT y período.
 
 ## Facturación, retenciones o deuda de una cartera de clientes
 

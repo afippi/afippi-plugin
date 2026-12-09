@@ -8,7 +8,7 @@ description: Consulta la situación fiscal de contribuyentes argentinos en ARCA 
 El conector de Afippi lee los servicios de ARCA de un CUIT. Tiene una herramienta
 `consultar_*` por servicio, más `listar_cuits`, `resumir_mis_retenciones`,
 `resumir_mis_comprobantes`, `resumir_sct`, `resumir_ccma`, `resumir_dfe`,
-`guardar_cuit`, `importar_cuits`, `eliminar_cuit` y `submit_feedback`, que le
+`resumir_mis_facilidades`, `resumir_iva`, `guardar_cuit`, `importar_cuits`, `eliminar_cuit` y `submit_feedback`, que le
 deja un comentario al equipo de Afippi.
 
 ## Lo que ve el usuario
@@ -84,6 +84,8 @@ o para el detalle, el `consultar_*` del mismo servicio.
 | `resumir_sct` | deuda del SCT | `consultar_sct` |
 | `resumir_ccma` | saldos de la CCMA, último pago y último período devengado | `consultar_ccma` |
 | `resumir_dfe` | Notificaciones y Mensajes sin ver del DFE | `consultar_dfe` |
+| `resumir_mis_facilidades` | Cuotas Impagas, débitos rechazados, próxima Cuota y caducidades recientes de los planes | `consultar_mis_facilidades` |
+| `resumir_iva` | DDJJ de IVA de un período: saldo a pagar y determinación | `consultar_ddjj_iva` |
 
 Todas funcionan igual:
 
@@ -93,7 +95,7 @@ Todas funcionan igual:
 - Cada CUIT de la página vuelve con su respuesta. `syncedAt` es la última
   lectura exitosa, no el último intento: decir esa fecha al informar los datos.
 - Con `syncedAt: null` o con `errorSincronizacion`, el dato no se sabe y viene
-  en `null` (`totales`, `deuda`, `cuenta` o `comunicaciones`), aunque haya datos de sincronizaciones
+  en `null` (`totales`, `deuda`, `cuenta`, `comunicaciones`, `planes` o `ddjj`), aunque haya datos de sincronizaciones
   anteriores: decirlo así, no como cero. Con `bloqueosSincronizacion`, Afippi no
   puede actualizarlo: los datos son los de la última sincronización que
   funcionó.
@@ -222,6 +224,8 @@ reportes y la clave fiscal guardada. No se puede deshacer.
 | `resumir_sct` | `cuits`, `deudaVencidaMinima`, filtros y paginación de `listar_cuits` | |
 | `resumir_ccma` | `cuits`, `saldoDeudorMinimo`, filtros y paginación de `listar_cuits` | |
 | `resumir_dfe` | `cuits`, `soloConNotificacionesSinVer`, filtros y paginación de `listar_cuits` | |
+| `resumir_mis_facilidades` | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits` | |
+| `resumir_iva` | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
 | `consultar_liquidaciones_granos` | `from`, `to` | 12 meses |
 | `consultar_liquidaciones_hacienda` | `from`, `to` | 12 meses |
 | `consultar_libro_iva` | `periodFrom`, `periodTo` (AAAAMM, número) | 12 períodos |

@@ -17,6 +17,7 @@ como números.
 - [Domicilio Fiscal Electrónico](#domicilio-fiscal-electrónico)
 - [Liquidaciones de granos](#liquidaciones-de-granos)
 - [Liquidaciones de hacienda](#liquidaciones-de-hacienda)
+- [PDF de una liquidación](#pdf-de-una-liquidación)
 
 ## Mis Comprobantes
 
@@ -123,6 +124,39 @@ presentada (F. 2051, o F. 2002 con solo sus datos de presentación):
 El resto son casilleros del formulario con su número en el nombre
 (`saldoTecnicoContribuyenteC4_13`…). Para un período con rectificativas vale la
 de `secuencia` más alta.
+
+`resumir_iva` → `{ periodo, totales, data, noGuardados, excluidosPorFiltro,
+pagination }`: la DDJJ de IVA de un período para varios CUITs. Sin `periodo`,
+es el mes anterior al actual, el que se presenta y se paga este mes. Solo
+acepta los 23 períodos cerrados más recientes, que es lo que Afippi
+sincroniza.
+
+- `totales`: `saldoAPagar`, la suma de los CUITs que la presentaron, y
+  `cuitsPorEstado`. Abarca todos los CUITs elegidos, no solo la página. Los
+  saldos a favor no se restan: no presentar `saldoAPagar` como un neto.
+  `presentadasSinSaldoAPagar` cuenta las presentadas cuyo saldo no se sabe
+  (una F. 2002, que no trae la determinación, o un casillero que ARCA no
+  informó): el total no las incluye, decirlo.
+- Cada entrada de `data` trae los datos del CUIT, `estado`, `syncedAt`,
+  `errorSincronizacion`, `bloqueosSincronizacion` y `ddjj`, la presentación de
+  `secuencia` más alta del período en cualquier formulario: `secuencia` (0 es
+  la original), `formulario`, `fechaPresentacion`, `debitoFiscal`, `creditoFiscal`,
+  `saldoTecnicoAFavorContribuyente`, `saldoTecnicoAFavorArca`,
+  `retencionesPercepcionesPagosACuenta`, `saldoLibreDisponibilidad` y
+  `saldoAPagar`. En un formulario que no es el 2051, los importes vienen en
+  `null`.
+- `estado`: `presentada`; `sinPresentar`, que no la había presentado al
+  `syncedAt` (decir esa fecha: pudo presentarla después); `noCorresponde`, que
+  hoy no liquida IVA, como un monotributista (es su condición actual: para un
+  período viejo pudo ser otra); `sinDatos`, que Afippi no la tiene, con el
+  motivo en el texto de la respuesta. `ddjj` viene solo en `presentada`.
+- `data` viene ordenado por `saldoAPagar`, de mayor a menor, y después los
+  `sinPresentar`, los `noCorresponde` y los `sinDatos`. Con
+  `saldoAPagarMinimo`, que incluye el importe exacto, los que pagan menos, los
+  `sinPresentar` y los `noCorresponde` pasan a `excluidosPorFiltro`; los
+  `sinDatos` y las presentadas sin saldo vuelven siempre.
+- No trae los comprobantes del Libro IVA: para cruzar la DDJJ con ellos,
+  `consultar_libro_iva` de a un CUIT.
 
 ## Mis Retenciones
 
@@ -244,6 +278,35 @@ entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
 Una cuota puede tener más de un vencimiento: mirar el `resultado` de cada uno
 para saber si se debitó.
 
+`resumir_mis_facilidades` → `{ data, noGuardados, excluidosPorFiltro, pagination }`,
+una entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`errorSincronizacion`, `bloqueosSincronizacion` y `planes`, a la fecha de
+`syncedAt` (`null` si nunca se sincronizó o si la última sincronización falló;
+`[]` si no tiene planes vigentes ni caducos recientes):
+
+- Cada Plan con `situacion` `Vigente`: `numero`, `tipo`, `cuotas` (`pagadas`
+  sobre `total`, con el pago a cuenta o pago contado), `cuotasImpagas` (`cantidad` y
+  `masAntigua`: `numero` y `vencimiento`), `cuotasConDebitoRechazado`
+  (`cantidad` de cuotas todavía sin estado con un débito rechazado, que ARCA
+  reintenta, y `ultimoMotivo`) y `proximaCuota` (`numero`, `vencimiento` y
+  `total`, que no incluye el interés resarcitorio de los reintentos).
+- Cada Plan con `situacion` `Plan Caduco` cuya Fecha de Caducidad cae en los
+  últimos 60 días: `numero`, `tipo`, `fechaCaducidad`, `causal` y
+  `fechaLiquidacion`, sin cuotas. Los cancelados y los caducos anteriores no
+  vienen.
+- Los estados de las cuotas son los que ARCA informó a `syncedAt`, pero
+  `proximaCuota` y los caducos de los últimos 60 días se eligen con la fecha de
+  hoy: una cuota que venció después de `syncedAt` ya no es la próxima, aunque
+  ARCA todavía no haya informado si se pagó.
+- No trae saldo pendiente del plan ni consolidado, y ninguna herramienta da ese
+  saldo: no calcularlo sumando cuotas ni presentar el consolidado o el
+  `saldoACancelar` de una obligación como lo que se debe del plan.
+- `data` viene ordenado: primero los CUITs con Cuotas Impagas, después los que
+  tienen un Plan caduco reciente, después los que tienen débitos rechazados,
+  después los que están al día y al final los CUITs sin dato. Con
+  `soloConCuotasImpagas`, los que no tienen Cuotas Impagas pasan a
+  `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+
 ## Sistema Registral
 
 `consultar_sistema_registral` → `monotributista`, `autonomo`, `impuestos` (cada
@@ -308,8 +371,11 @@ adjunto, sin el archivo).
 secundariasEmitidas, secundariasRecibidas }`. Solo para CUITs inscriptos en el
 SISA. Cada liquidación trae `coe`, `fecha`, `tipoOperacion`, `estado`, el CUIT y
 la denominación de la contraparte (`cuitVendedor` y `denominacionVendedor`, o
-`cuitEmisor` y `denominacionEmisor`) y, si un ajuste posterior la anuló,
-`contraDocumentoCoe` con el COE de ese ajuste.
+`cuitEmisor` y `denominacionEmisor`), si un ajuste posterior la anuló,
+`contraDocumentoCoe` con el COE de ese ajuste, y `pdfUrl` (ver
+[PDF de una liquidación](#pdf-de-una-liquidación)). `pdfUrl` es `null` cuando
+los datos se leyeron de ARCA en esta llamada (`source: "arca"`) o cuando es una
+LPG en proceso de anulación, que ARCA lista sin PDF.
 
 ## Liquidaciones de hacienda
 
@@ -317,4 +383,14 @@ la denominación de la contraparte (`cuitVendedor` y `denominacionVendedor`, o
 por fecha del comprobante. Cada una: `tipoLiquidacion`, `tipoComprobante`,
 `numeroComprobante`, `fechaComprobante`, `fechaEmision` y la contraparte
 (`cuitReceptor` y `denominacionReceptor` en emitidas, `cuitEmisor` y
-`denominacionEmisor` en recibidas).
+`denominacionEmisor` en recibidas) y `pdfUrl` (ver
+[PDF de una liquidación](#pdf-de-una-liquidación)). `pdfUrl` es `null` solo
+cuando los datos se leyeron de ARCA en esta llamada (`source: "arca"`).
+
+## PDF de una liquidación
+
+`pdfUrl` es un link a la App de Afippi para que el usuario vea el PDF en su
+navegador, donde ya inició sesión. Dáselo tal cual para que lo abra él: no lo
+abras ni lo descargues, porque pide la sesión del usuario y a vos no te
+devuelve el PDF. Afippi guarda el PDF solo de lo que sincroniza, por eso una
+lectura en vivo de ARCA no trae link.
