@@ -65,6 +65,10 @@ clave por cada una.
 
 ## Control de facturación de un monotributista
 
+Si está guardado, `analizar_monotributo` con su `cuit` responde todo esto junto:
+lo facturado, el margen de su categoría, la categoría proyectada y la deuda en
+la CCMA. Si no está guardado:
+
 1. `consultar_sistema_registral`: categoría vigente (`monotributoCategory`).
 2. `consultar_mis_comprobantes` de los últimos 12 meses, en llamadas de hasta 3
    meses: sumar `impTotal` de emitidos mes a mes, restando las notas de crédito

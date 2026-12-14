@@ -8,7 +8,7 @@ description: Consulta la situación fiscal de contribuyentes argentinos en ARCA 
 El conector de Afippi lee los servicios de ARCA de un CUIT. Tiene una herramienta
 `consultar_*` por servicio, más `listar_cuits`, `resumir_mis_retenciones`,
 `resumir_mis_comprobantes`, `resumir_sct`, `resumir_ccma`, `resumir_dfe`,
-`resumir_mis_facilidades`, `resumir_iva`, `guardar_cuit`, `importar_cuits`, `eliminar_cuit` y `submit_feedback`, que le
+`resumir_mis_facilidades`, `resumir_iva`, `analizar_monotributo`, `guardar_cuit`, `importar_cuits`, `eliminar_cuit` y `submit_feedback`, que le
 deja un comentario al equipo de Afippi.
 
 ## Lo que ve el usuario
@@ -135,6 +135,49 @@ Los campos de cada `resumir_*` y cómo leerlos están en
 mismo servicio: leerlo antes de interpretar un resumen por primera vez en la
 conversación.
 
+## Monotributistas: `analizar_monotributo`
+
+`analizar_monotributo` analiza los monotributistas guardados, con lo que Afippi
+sincronizó: sus accionables (exclusión del monotributo, recategorización y deuda
+en la CCMA) y sus alertas (90% del tope de su categoría o de la K). Usarlo
+cuando el usuario pide el estado o un análisis del monotributo de sus clientes;
+con `cuit`, el de uno solo.
+
+- En los clientes que muestran apps, la respuesta se ve como un tablero: no
+  repetir la lista en el chat. Debajo, contar en pocas palabras qué hay que
+  resolver primero y quiénes quedaron afuera por `sinDatos`, con su motivo.
+- Si el cliente no muestra apps, responder con la lista del texto de la
+  respuesta: cada monotributista con sus accionables y alertas, del más grave al
+  menos grave, y después los de `sinDatos`.
+- Al terminar, ofrecer avisarles por mail con el conector de email que tenga el
+  usuario. Si acepta, buscar los emails con `listar_cuits`, preguntar si quiere
+  borradores o enviarlos ya, y hacer borradores si no dice. Un mail por
+  monotributista, solo con su situación. Si alguno no tiene email cargado,
+  decirlo.
+- Los topes son los de la escala vigente de ARCA y la categoría proyectada es
+  una estimación al ritmo de los meses completos del período: presentarla así.
+
+### Aviso por WhatsApp
+
+El botón Avisar del tablero manda un mensaje como "Armá un mensaje de WhatsApp
+para avisarle a <nombre> (CUIT …, categoría …, WhatsApp <número>) sobre su
+monotributo:" seguido de una línea por accionable o alerta. Al recibirlo:
+
+- Redactar el mensaje para el cliente, no para el contador: en español
+  rioplatense, informal (de vos) y cordial, sin jerga técnica (decir "tu cuenta
+  de monotributo", no "CCMA"; "pasás a Responsable Inscripto", no "exclusión").
+- Saludar con el nombre de pila si se deduce del nombre (en "Pérez, Carla" es
+  Carla); si es una razón social, con un "Hola" sin nombre.
+- Una oración por cada punto de la lista, con los montos y categorías tal como
+  vienen, y lo que tiene que hacer o qué pasa si no lo resuelve. No agregar
+  datos que no estén en la lista.
+- Cerrar invitando a escribir para resolverlo. Corto: que se lea entero en el
+  celular, sin títulos ni markdown.
+- Mostrar el mensaje y debajo el link
+  `https://wa.me/<número>?text=<mensaje>`, con el número tal cual vino y el
+  mensaje codificado como URL (espacios `%20`, saltos de línea `%0A`, comas
+  `%2C`, `$` `%24`, tildes y ñ en UTF-8). No mandarlo por otro medio.
+
 ## La clave fiscal
 
 - Nunca pedirla en la conversación: se carga en el link de Afippi que responde
@@ -229,6 +272,7 @@ reportes y la clave fiscal guardada. No se puede deshacer.
 | `resumir_dfe`                      | `cuits`, `soloConNotificacionesSinVer`, filtros y paginación de `listar_cuits`                                                |                      |
 | `resumir_mis_facilidades`          | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits`                                                       |                      |
 | `resumir_iva`                      | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
+| `analizar_monotributo`             | `cuit`, opcional: un solo monotributista                                                                                      |                      |
 | `consultar_liquidaciones_granos`   | `from`, `to`                                                                                                                  | 12 meses             |
 | `consultar_liquidaciones_hacienda` | `from`, `to`                                                                                                                  | 12 meses             |
 | `consultar_libro_iva`              | `periodFrom`, `periodTo` (AAAAMM, número)                                                                                     | 12 períodos          |

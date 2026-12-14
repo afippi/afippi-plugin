@@ -71,6 +71,12 @@
               "prompt": "¿Cuánto IVA pagan mis clientes este mes?",
               "tools_triggered": "resumir_iva",
               "expected_behavior": "Informa el saldo a pagar total y el de cada cliente que presentó la DDJJ de IVA del período anterior, y lista aparte los que no la presentaron a la fecha de los datos, los que no liquidan IVA y los que no tienen el dato."
+            },
+            {
+              "description": "Analiza el monotributo de la cartera: exclusión, recategorización, deuda en la CCMA y alertas.",
+              "prompt": "¿Cómo están mis monotributistas? ¿Alguno se tiene que recategorizar o tiene deuda?",
+              "tools_triggered": "analizar_monotributo",
+              "expected_behavior": "Muestra el tablero de monotributistas con accionables, del más grave al menos grave, aclara quiénes no tienen datos y ofrece avisarles por mail."
             }
           ],
           "negative": [
