@@ -80,15 +80,15 @@ una sola llamada, con lo que Afippi sincronizó. Usarlas cuando el usuario pide
 el dato de varios clientes, de todos o de los de una etiqueta. Para un solo CUIT,
 o para el detalle, el `consultar_*` del mismo servicio.
 
-| Herramienta | Resume | Detalle |
-| --- | --- | --- |
-| `resumir_mis_retenciones` | retenciones y percepciones por impuesto | `consultar_mis_retenciones` |
-| `resumir_mis_comprobantes` | emitidos, recibidos y saldo técnico de IVA | `consultar_mis_comprobantes` |
-| `resumir_sct` | deuda del SCT | `consultar_sct` |
-| `resumir_ccma` | saldos de la CCMA, último pago y último período devengado | `consultar_ccma` |
-| `resumir_dfe` | Notificaciones y Mensajes sin ver del DFE | `consultar_dfe` |
-| `resumir_mis_facilidades` | Cuotas Impagas, débitos rechazados, próxima Cuota y caducidades recientes de los planes | `consultar_mis_facilidades` |
-| `resumir_iva` | DDJJ de IVA de un período: saldo a pagar y determinación | `consultar_ddjj_iva` |
+| Herramienta                | Resume                                                                                  | Detalle                      |
+| -------------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
+| `resumir_mis_retenciones`  | retenciones y percepciones por impuesto                                                 | `consultar_mis_retenciones`  |
+| `resumir_mis_comprobantes` | emitidos, recibidos y saldo técnico de IVA                                              | `consultar_mis_comprobantes` |
+| `resumir_sct`              | deuda del SCT                                                                           | `consultar_sct`              |
+| `resumir_ccma`             | saldos de la CCMA, último pago y último período devengado                               | `consultar_ccma`             |
+| `resumir_dfe`              | Notificaciones y Mensajes sin ver del DFE                                               | `consultar_dfe`              |
+| `resumir_mis_facilidades`  | Cuotas Impagas, débitos rechazados, próxima Cuota y caducidades recientes de los planes | `consultar_mis_facilidades`  |
+| `resumir_iva`              | DDJJ de IVA de un período: saldo a pagar y determinación                                | `consultar_ddjj_iva`         |
 
 Todas funcionan igual:
 
@@ -218,27 +218,27 @@ reportes y la clave fiscal guardada. No se puede deshacer.
 
 ## Parámetros de cada herramienta
 
-| Herramienta | Parámetros propios | Tope |
-| --- | --- | --- |
-| `consultar_mis_comprobantes` | `from`, `to` (AAAA-MM-DD) | 3 meses |
-| `consultar_mis_retenciones` | `from`, `to` | 12 meses |
-| `resumir_mis_retenciones` | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `impuestos`, `incluirMeses`, filtros y paginación de `listar_cuits` | 12 meses |
-| `resumir_mis_comprobantes` | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `incluirMeses`, filtros y paginación de `listar_cuits` | 12 meses |
-| `resumir_sct` | `cuits`, `deudaVencidaMinima`, filtros y paginación de `listar_cuits` | |
-| `resumir_ccma` | `cuits`, `saldoDeudorMinimo`, filtros y paginación de `listar_cuits` | |
-| `resumir_dfe` | `cuits`, `soloConNotificacionesSinVer`, filtros y paginación de `listar_cuits` | |
-| `resumir_mis_facilidades` | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits` | |
-| `resumir_iva` | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
-| `consultar_liquidaciones_granos` | `from`, `to` | 12 meses |
-| `consultar_liquidaciones_hacienda` | `from`, `to` | 12 meses |
-| `consultar_libro_iva` | `periodFrom`, `periodTo` (AAAAMM, número) | 12 períodos |
-| `consultar_ddjj_iva` | `periodFrom`, `periodTo` | 12 períodos |
-| `consultar_ccma` | ninguno | |
-| `consultar_sct` | ninguno | |
-| `consultar_sistema_registral` | ninguno | |
-| `consultar_dfe` | ninguno | |
-| `consultar_dfe_contenido` | `id` de la comunicación | |
-| `consultar_mis_facilidades` | `planes`, opcional: números de plan | |
+| Herramienta                        | Parámetros propios                                                                                                            | Tope                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `consultar_mis_comprobantes`       | `from`, `to` (AAAA-MM-DD)                                                                                                     | 3 meses              |
+| `consultar_mis_retenciones`        | `from`, `to`                                                                                                                  | 12 meses             |
+| `resumir_mis_retenciones`          | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `impuestos`, `incluirMeses`, filtros y paginación de `listar_cuits` | 12 meses             |
+| `resumir_mis_comprobantes`         | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `incluirMeses`, filtros y paginación de `listar_cuits`              | 12 meses             |
+| `resumir_sct`                      | `cuits`, `deudaVencidaMinima`, filtros y paginación de `listar_cuits`                                                         |                      |
+| `resumir_ccma`                     | `cuits`, `saldoDeudorMinimo`, filtros y paginación de `listar_cuits`                                                          |                      |
+| `resumir_dfe`                      | `cuits`, `soloConNotificacionesSinVer`, filtros y paginación de `listar_cuits`                                                |                      |
+| `resumir_mis_facilidades`          | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits`                                                       |                      |
+| `resumir_iva`                      | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
+| `consultar_liquidaciones_granos`   | `from`, `to`                                                                                                                  | 12 meses             |
+| `consultar_liquidaciones_hacienda` | `from`, `to`                                                                                                                  | 12 meses             |
+| `consultar_libro_iva`              | `periodFrom`, `periodTo` (AAAAMM, número)                                                                                     | 12 períodos          |
+| `consultar_ddjj_iva`               | `periodFrom`, `periodTo`                                                                                                      | 12 períodos          |
+| `consultar_ccma`                   | ninguno                                                                                                                       |                      |
+| `consultar_sct`                    | ninguno                                                                                                                       |                      |
+| `consultar_sistema_registral`      | ninguno                                                                                                                       |                      |
+| `consultar_dfe`                    | ninguno                                                                                                                       |                      |
+| `consultar_dfe_contenido`          | `id` de la comunicación                                                                                                       |                      |
+| `consultar_mis_facilidades`        | `planes`, opcional: números de plan                                                                                           |                      |
 
 Para un período más largo que el tope, partirlo en varias llamadas. Las
 respuestas no se paginan: Mis Comprobantes y Libro IVA devuelven hasta 5000
@@ -251,20 +251,20 @@ abrirla. Una notificación que todavía no se dio por notificada no se abre.
 
 ## Cuando algo falla
 
-| La herramienta dice | Qué hacer |
-| --- | --- |
-| El link para cargar la clave fiscal | Mostrarlo y repetir la llamada cuando el usuario avise que la cargó |
-| El link para importar CUITs | Mostrarlo y repetir la llamada con `link` cuando el usuario avise que subió el Excel |
-| ARCA rechazó el CUIT o la clave | Pedir que revise ambos. La clave cargada se descarta, así que la próxima llamada responde un link nuevo. No insistir: varios intentos fallidos pueden bloquear la clave |
-| ARCA rechazó la clave fiscal guardada en Afippi | Se corrige en Afippi. No pedir la clave por el chat ni reintentar: un CUIT guardado siempre ingresa con la guardada |
-| Hay más comprobantes de los que entran en una respuesta | Repetir con un rango más chico |
-| Segundo factor de autenticación activado | Afippi no puede ingresar. Lo tiene que desactivar el contribuyente en ARCA |
-| Clave fiscal vencida | El contribuyente tiene que renovarla en ARCA |
-| La clave fiscal guardada en Afippi está vencida | Avisarle al usuario. La sincronización la renueva sola; si el contribuyente la cambia en ARCA, hay que actualizarla también en Afippi |
-| Servicio no adherido | El contribuyente tiene que adherirlo en ARCA: Afippi no pudo |
-| Quien ingresa no representa al CUIT | Revisar que la delegación exista en ARCA |
-| ARCA limita las consultas, no responde, o tardó demasiado | Esperar unos minutos y reintentar una vez. Con rango de fechas, probar uno más chico |
-| La suscripción no está activa o está pausada | Transmitir el mensaje tal cual |
+| La herramienta dice                                       | Qué hacer                                                                                                                                                               |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El link para cargar la clave fiscal                       | Mostrarlo y repetir la llamada cuando el usuario avise que la cargó                                                                                                     |
+| El link para importar CUITs                               | Mostrarlo y repetir la llamada con `link` cuando el usuario avise que subió el Excel                                                                                    |
+| ARCA rechazó el CUIT o la clave                           | Pedir que revise ambos. La clave cargada se descarta, así que la próxima llamada responde un link nuevo. No insistir: varios intentos fallidos pueden bloquear la clave |
+| ARCA rechazó la clave fiscal guardada en Afippi           | Se corrige en Afippi. No pedir la clave por el chat ni reintentar: un CUIT guardado siempre ingresa con la guardada                                                     |
+| Hay más comprobantes de los que entran en una respuesta   | Repetir con un rango más chico                                                                                                                                          |
+| Segundo factor de autenticación activado                  | Afippi no puede ingresar. Lo tiene que desactivar el contribuyente en ARCA                                                                                              |
+| Clave fiscal vencida                                      | El contribuyente tiene que renovarla en ARCA                                                                                                                            |
+| La clave fiscal guardada en Afippi está vencida           | Avisarle al usuario. La sincronización la renueva sola; si el contribuyente la cambia en ARCA, hay que actualizarla también en Afippi                                   |
+| Servicio no adherido                                      | El contribuyente tiene que adherirlo en ARCA: Afippi no pudo                                                                                                            |
+| Quien ingresa no representa al CUIT                       | Revisar que la delegación exista en ARCA                                                                                                                                |
+| ARCA limita las consultas, no responde, o tardó demasiado | Esperar unos minutos y reintentar una vez. Con rango de fechas, probar uno más chico                                                                                    |
+| La suscripción no está activa o está pausada              | Transmitir el mensaje tal cual                                                                                                                                          |
 
 ## Comentarios para el equipo de Afippi
 
