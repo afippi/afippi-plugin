@@ -26,7 +26,7 @@ fecha de emisión.
 
 Campos de cada comprobante:
 
-- `fechaDeEmision`, `tipo` (código de comprobante de ARCA), `puntoDeVenta`,
+- `fechaDeEmision`, `tipo` (código de comprobante), `puntoDeVenta`,
   `numeroDesde`, `numeroHasta`, `codigoAutorizacion` (CAE).
 - `moneda`, `tipoCambio`, `impTotal` (en la moneda del comprobante).
 - `impNetoGravadoTotal`, `impNetoNoGravado`, `impOpExentas`, `otrosTributos`,
@@ -38,13 +38,13 @@ Campos de cada comprobante:
   `tipoDocReceptor`, `nroDocReceptor`.
 - En emitidos: `tipoDocReceptor`, `nroDocReceptor`, `denominacionReceptor`.
 
-Respondido por Afippi (`source: "afippi"`):
+Lo que Afippi no guarda:
 
 - Vienen en `null` el CAE, toda la apertura por alícuota y, en recibidos,
   `tipoDocEmisor`, `tipoDocReceptor` y `nroDocReceptor`. Para la apertura por
   alícuota usar el Libro IVA.
-- `moneda` viene normalizada (`ARS`, `USD`, `EUR`…); ARCA en el momento
-  devuelve su propio código (`PES`, `DOL`, `$`…).
+- `moneda` viene normalizada (`ARS`, `USD`, `EUR`…), no con el código original
+  (`PES`, `DOL`, `$`…).
 - Las notas de crédito figuran con importe positivo: el signo lo da `tipo`.
 
 `resumir_mis_comprobantes` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una entrada de
@@ -58,7 +58,7 @@ crédito restadas.
   incluidas), `cantidadNotasCredito`, `enMonedaExtranjera` (cuántos
   comprobantes se convirtieron con su tipo de cambio), `netoGravado`,
   `netoNoGravado`, `exento`, `neto` (la suma de esos tres), `otrosTributos`,
-  `iva` y `bruto` (el total como lo informa ARCA; en facturas C, lo único
+  `iva` y `bruto` (el total como lo informa el servicio; en facturas C, lo único
   informado).
 - `totales.ivaDebito` (IVA de los emitidos), `totales.ivaCredito` (IVA
   discriminado en los recibidos) y `totales.ivaSaldoTecnico` (débito menos
@@ -101,7 +101,7 @@ del Libro IVA (F. 2083 o F. 2084) de un período:
   total y netos e IVA por alícuota.
 
 Para un período con rectificativas vale la de `secuencia` más alta. Una
-presentación que ARCA no deja abrir (F. 2084, o una que da error en el portal)
+presentación que no se puede abrir (F. 2084, o una que da error)
 trae los datos de la presentación sin totales ni comprobantes.
 
 ## DDJJ de IVA
@@ -135,8 +135,8 @@ sincroniza.
   `cuitsPorEstado`. Abarca todos los CUITs elegidos, no solo la página. Los
   saldos a favor no se restan: no presentar `saldoAPagar` como un neto.
   `presentadasSinSaldoAPagar` cuenta las presentadas cuyo saldo no se sabe
-  (una F. 2002, que no trae la determinación, o un casillero que ARCA no
-  informó): el total no las incluye, decirlo.
+  (una F. 2002, que no trae la determinación, o un casillero sin
+  informar): el total no las incluye, decirlo.
 - Cada entrada de `data` trae los datos del CUIT, `estado`, `syncedAt`,
   `errorSincronizacion`, `bloqueosSincronizacion` y `ddjj`, la presentación de
   `secuencia` más alta del período en cualquier formulario: `secuencia` (0 es
@@ -167,7 +167,7 @@ fecha de la retención. Cada una:
 - `tipoImpuesto` (impositivas, seguridad social o aduaneras), `codigoImpuesto`,
   `regimen`, `tipoOperacion` (retención o percepción).
 - `fechaRetencion`, `numeroCertificado`, `importe`.
-- Del comprobante que la originó, cuando ARCA lo informa: `codigoComprobante`,
+- Del comprobante que la originó, cuando se informa: `codigoComprobante`,
   `numeroComprobante`, `fechaComprobante`, `importeComprobante`, `importeBase`.
 
 `resumir_mis_retenciones` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una entrada de
@@ -195,7 +195,7 @@ monotributistas y autónomos; Afippi solo la sincroniza para personas físicas.
   apertura de cada uno en obligación mensual y accesorios
   (`debitObligacionMensual`, `debitAccesorios`, `creditObligacionMensual`,
   `creditAccesorios`).
-- `movimientos`: toda la cuenta, en el orden en que ARCA la lista (`orden`):
+- `movimientos`: toda la cuenta, en el orden original (`orden`):
   `periodo`,
   `impuesto`, `concepto`, `subconcepto`, `descripcion`, `fechaMovimiento`,
   `debe`, `haber`, `saldo`.
@@ -207,7 +207,7 @@ entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
 Solo entran personas físicas: una persona jurídica pedida en `cuits` vuelve en
 `invalidos`, porque no tiene CCMA.
 
-- `saldoDeudor` y `saldoAcreedor`, como los informa ARCA, con su apertura en
+- `saldoDeudor` y `saldoAcreedor`, como los informa el servicio, con su apertura en
   `deudor` y `acreedor`: `obligacionMensual` y `accesorios`. Es la deuda de la
   cuenta: no reconstruirla sumando movimientos.
 - `ultimoPago`: `fecha` en que pagó e `importe`, todo lo pagado ese día. No
@@ -234,7 +234,7 @@ Solo entran personas físicas: una persona jurídica pedida en `cuits` vuelve en
   más `intResarcitorios` más `intPunitorios`.
 - `vencimientos`: los próximos, con `impuesto`, `periodo`, `vencimiento` y
   `detalle`.
-- `faltasDePresentacion`: declaraciones juradas que ARCA espera y no recibió,
+- `faltasDePresentacion`: declaraciones juradas vencidas que no se presentaron,
   con `impuesto`, `periodo` y `vencimiento`.
 
 `resumir_sct` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una
@@ -273,7 +273,7 @@ entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
   - `obligaciones`: lo que el plan regulariza: `impuesto`, `concepto`,
     `subconcepto`, `anio`, `mes`, `montoObligacion`, `totalPagosImputados`,
     `saldoACancelar`.
-- `planesNoListados`: números pedidos que ARCA no lista para ese CUIT.
+- `planesNoListados`: números pedidos que no figuran para ese CUIT.
 
 Una cuota puede tener más de un vencimiento: mirar el `resultado` de cada uno
 para saber si se debitó.
@@ -287,17 +287,17 @@ una entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
 - Cada Plan con `situacion` `Vigente`: `numero`, `tipo`, `cuotas` (`pagadas`
   sobre `total`, con el pago a cuenta o pago contado), `cuotasImpagas` (`cantidad` y
   `masAntigua`: `numero` y `vencimiento`), `cuotasConDebitoRechazado`
-  (`cantidad` de cuotas todavía sin estado con un débito rechazado, que ARCA
-  reintenta, y `ultimoMotivo`) y `proximaCuota` (`numero`, `vencimiento` y
+  (`cantidad` de cuotas todavía sin estado con un débito rechazado, que se sigue
+  reintentando, y `ultimoMotivo`) y `proximaCuota` (`numero`, `vencimiento` y
   `total`, que no incluye el interés resarcitorio de los reintentos).
 - Cada Plan con `situacion` `Plan Caduco` cuya Fecha de Caducidad cae en los
   últimos 60 días: `numero`, `tipo`, `fechaCaducidad`, `causal` y
   `fechaLiquidacion`, sin cuotas. Los cancelados y los caducos anteriores no
   vienen.
-- Los estados de las cuotas son los que ARCA informó a `syncedAt`, pero
+- Los estados de las cuotas son los informados a `syncedAt`, pero
   `proximaCuota` y los caducos de los últimos 60 días se eligen con la fecha de
   hoy: una cuota que venció después de `syncedAt` ya no es la próxima, aunque
-  ARCA todavía no haya informado si se pagó.
+  todavía no se haya informado si se pagó.
 - No trae saldo pendiente del plan ni consolidado, y ninguna herramienta da ese
   saldo: no calcularlo sumando cuotas ni presentar el consolidado o el
   `saldoACancelar` de una obligación como lo que se debe del plan.
@@ -320,19 +320,17 @@ Afippi lo sincroniza una vez por semana.
 
 `consultar_dfe` → `{ comunicaciones }`. Cada una: `id`, `title` (asunto),
 `organism`, `type`, `communicationType` (1 es un mensaje; cualquier otro, una
-notificación), `receivedDate`, `notificationDate`, `arcaStatus` (2 es leída en
-ARCA),
+notificación), `receivedDate`, `notificationDate`, `arcaStatus` (2 es leída en el
+organismo),
 `hasAttachment`, `mailboxExpirationDate`, `priority`, `seen` y
 `contentAvailable`, que dice si se puede abrir con `consultar_dfe_contenido`.
 
-- `seen` dice si ya se leyó: para un CUIT guardado, si el usuario la leyó en
-  Afippi (o ya estaba leída cuando llegó); leído de ARCA en el momento, si ARCA
-  la marca como leída. En un CUIT guardado, `arcaStatus` no sirve para eso:
-  Afippi la marca leída en ARCA al descargar su contenido.
+- `seen` dice si el usuario ya la leyó en Afippi (o ya estaba leída cuando
+  llegó). `arcaStatus` no sirve para eso: Afippi la marca leída en el organismo al
+  descargar su contenido.
 
-- Respondido por Afippi trae todas las que Afippi vio alguna vez; leído de ARCA
-  en el momento, solo las de la ventana que ARCA muestra por defecto.
-- `publishedAt` viene en `null` respondido por Afippi.
+- Trae todas las que Afippi vio alguna vez.
+- `publishedAt` viene en `null`.
 
 `resumir_dfe` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una
 entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
@@ -341,15 +339,15 @@ entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
 falló):
 
 - `notificacionesSinVer` y `mensajesSinVer`: las de `seen` falso en
-  `consultar_dfe`. Las ya leídas en ARCA cuando Afippi empezó a sincronizar
+  `consultar_dfe`. Las ya leídas en el organismo cuando Afippi empezó a sincronizar
   entran como vistas aunque nadie de la cuenta las haya abierto. No es el estado
-  en ARCA: no decir "sin leer" a secas, sino "sin ver en Afippi".
+  original de la comunicación: no decir "sin leer" a secas, sino "sin ver en Afippi".
 - `notificacionSinVerMasAntigua`: fecha de recepción de la Notificación sin ver
   más vieja; `ultimaRecibida`: la de la comunicación más reciente, vista o no.
 - Las comunicaciones son las recibidas hasta `syncedAt`; lo visto es el estado
   de hoy en Afippi. `datosDesde` es el día desde el que Afippi sincroniza el
   DFE: antes puede faltar alguna, pero las sin ver anteriores se cuentan igual.
-  ARCA lista solo unos dos meses, así que si las sincronizaciones se cortaron
+  El Domicilio Fiscal Electrónico lista solo unos dos meses, así que si las sincronizaciones se cortaron
   más que eso (por ejemplo, por bloqueos), puede faltar alguna de ese hueco.
   Con `datosDesde: null` y `syncedAt` presente, Afippi no sabe desde cuándo
   sincroniza.
@@ -374,8 +372,7 @@ la denominación de la contraparte (`cuitVendedor` y `denominacionVendedor`, o
 `cuitEmisor` y `denominacionEmisor`), si un ajuste posterior la anuló,
 `contraDocumentoCoe` con el COE de ese ajuste, y `pdfUrl` (ver
 [PDF de una liquidación](#pdf-de-una-liquidación)). `pdfUrl` es `null` cuando
-los datos se leyeron de ARCA en esta llamada (`source: "arca"`) o cuando es una
-LPG en proceso de anulación, que ARCA lista sin PDF.
+es una LPG en proceso de anulación, que figura sin PDF.
 
 ## Liquidaciones de hacienda
 
@@ -384,13 +381,11 @@ por fecha del comprobante. Cada una: `tipoLiquidacion`, `tipoComprobante`,
 `numeroComprobante`, `fechaComprobante`, `fechaEmision` y la contraparte
 (`cuitReceptor` y `denominacionReceptor` en emitidas, `cuitEmisor` y
 `denominacionEmisor` en recibidas) y `pdfUrl` (ver
-[PDF de una liquidación](#pdf-de-una-liquidación)). `pdfUrl` es `null` solo
-cuando los datos se leyeron de ARCA en esta llamada (`source: "arca"`).
+[PDF de una liquidación](#pdf-de-una-liquidación)).
 
 ## PDF de una liquidación
 
 `pdfUrl` es un link a la App de Afippi para que el usuario vea el PDF en su
 navegador, donde ya inició sesión. Dáselo tal cual para que lo abra él: no lo
 abras ni lo descargues, porque pide la sesión del usuario y a vos no te
-devuelve el PDF. Afippi guarda el PDF solo de lo que sincroniza, por eso una
-lectura en vivo de ARCA no trae link.
+devuelve el PDF.

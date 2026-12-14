@@ -2,7 +2,7 @@
   "name": "afippi",
   "displayName": "Afippi",
   "version": "1.0.0",
-  "description": "Consultá ARCA (ex AFIP) desde una conversación: comprobantes, IVA, deudas, planes de pago y notificaciones de los clientes de tu estudio, monotributistas, responsables inscriptos y sociedades.",
+  "description": "Consultá desde una conversación la información que Afippi tiene de los clientes de tu estudio contable.",
   "author": {
     "name": "Afippi",
     "url": "https://afippi.com"

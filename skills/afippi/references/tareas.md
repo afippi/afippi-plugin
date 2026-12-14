@@ -1,13 +1,12 @@
 # Tareas frecuentes
 
-Cada tarea dice qué consultar y cómo presentarlo. Todas valen igual para un CUIT
-guardado y para uno leído de ARCA en el momento.
+Cada tarea dice qué consultar y cómo presentarlo.
 
 ## Estado de deuda de un cliente
 
 1. `consultar_sct`, agrupado por impuesto y período: la deuda vencida (filas
-   de `deudas` con `vencimiento` anterior al día de `syncedAt`, o al de hoy si
-   se leyó en el momento, con sus intereses) y, aparte, el capital por vencer. `saldo` es solo capital: el
+   de `deudas` con `vencimiento` anterior al día de `syncedAt`, con sus
+   intereses) y, aparte, el capital por vencer. `saldo` es solo capital: el
    total de una fila es `saldo` + `intResarcitorios` + `intPunitorios`, y los
    intereses cuentan solo en las vencidas. Listar aparte las
    `faltasDePresentacion`.
@@ -51,17 +50,13 @@ mes previo.
 2. Ordenarlas por fecha de recepción, las notificaciones antes que los
    mensajes: una notificación corre plazos desde que se da por notificada.
 3. Para leer una, `consultar_dfe_contenido` con su `id`, solo si
-   `contentAvailable` es verdadero. Abrirla la marca como leída en Afippi. Si
-   `consultar_dfe` respondió con `source: "arca"`, avisar antes de abrir una,
-   porque queda marcada como leída en ARCA.
+   `contentAvailable` es verdadero. Abrirla la marca como leída en Afippi.
 
 Para varios clientes, `resumir_dfe` dice cuántas Notificaciones y Mensajes
 sin ver tiene cada uno; con `soloConNotificacionesSinVer: true` si el usuario
 pide solo los que tienen Notificaciones pendientes. Después, `consultar_dfe`
 con los CUITs que el usuario quiera ver en detalle. Informar cuántos se
-revisaron y cuáles no se pudieron leer. Si varias personas físicas no están
-guardadas, ofrecer `importar_cuits` para guardarlas juntas en lugar de pedir una
-clave por cada una.
+revisaron y cuáles no se pudieron leer.
 
 ## Control de facturación de un monotributista
 
@@ -74,7 +69,7 @@ la CCMA. Si no está guardado:
    meses: sumar `impTotal` de emitidos mes a mes, restando las notas de crédito
    y convirtiendo con `tipoCambio` los que no están en pesos.
 3. Comparar el acumulado de 12 meses con el tope de ingresos brutos de la
-   categoría. Los topes cambian con cada actualización de ARCA: si no se conoce
+   categoría. Los topes cambian con cada actualización de la escala: si no se conoce
    el vigente, pedírselo al usuario o buscarlo, y no usar uno de memoria.
 4. `consultar_ccma` para ver si adeuda cuotas.
 

@@ -2,20 +2,20 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "afippi",
   "version": "1.0.0",
-  "description": "Consultá ARCA (ex AFIP) desde una conversación: comprobantes, IVA, deudas, planes de pago y notificaciones de los clientes de tu estudio, monotributistas, responsables inscriptos y sociedades.",
+  "description": "Consultá desde una conversación la información que Afippi tiene de los clientes de tu estudio contable.",
   "author": {
     "name": "Afippi",
     "url": "https://afippi.com"
   },
   "homepage": "https://afippi.com",
   "license": "UNLICENSED",
-  "keywords": ["arca", "afip", "impuestos", "contabilidad", "argentina"],
+  "keywords": ["impuestos", "contabilidad", "estudio contable", "argentina"],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Afippi",
-        "shortDescription": "ARCA para estudios contables",
-        "longDescription": "Afippi sincroniza todos los días la información de ARCA (ex AFIP) de los clientes de un estudio contable. Con esta app, el contador la consulta desde la conversación: deudas, IVA, comprobantes, retenciones, CCMA, planes de pago y notificaciones del Domicilio Fiscal Electrónico, de un cliente o de toda la cartera. Requiere una cuenta de Afippi.",
+        "shortDescription": "Los clientes de tu estudio",
+        "longDescription": "Afippi reúne la información de los clientes de un estudio contable. Con esta app, el contador la consulta desde la conversación, de un cliente o de toda la cartera. Requiere una cuenta de Afippi.",
         "developerName": "Afippi",
         "category": "Finance",
         "capabilities": ["Read", "Write"],
@@ -26,7 +26,7 @@
         "logo": "./assets/logo.png",
         "brandColor": "#004BEB",
         "defaultPrompt": [
-          "¿Qué clientes tienen deuda vencida en ARCA?",
+          "¿Qué clientes tienen deuda vencida?",
           "Mostrame las notificaciones del DFE sin leer.",
           "Armá la posición de IVA del mes pasado."
         ]
@@ -81,15 +81,15 @@
           ],
           "negative": [
             {
-              "description": "Afippi solo lee ARCA: no presenta declaraciones juradas. La app no debe ejecutarse y el asistente debe aclarar que la presentación se hace en ARCA.",
+              "description": "Afippi no presenta declaraciones juradas. La app no debe ejecutarse y el asistente debe aclarar que la presentación se hace por fuera de Afippi.",
               "prompt": "Presentá la declaración jurada de IVA de este mes de mi cliente."
             },
             {
-              "description": "Afippi no genera pagos ni VEPs. La app no debe ejecutarse y el asistente debe aclarar que el pago se hace en ARCA o en el banco.",
-              "prompt": "Pagá la deuda que tiene mi cliente en ARCA."
+              "description": "Afippi no genera pagos ni VEPs. La app no debe ejecutarse y el asistente debe aclarar que el pago se hace por fuera de Afippi.",
+              "prompt": "Pagá la deuda que tiene mi cliente."
             },
             {
-              "description": "Afippi no emite comprobantes. La app no debe ejecutarse y el asistente debe aclarar que la factura se emite en ARCA o en un sistema de facturación.",
+              "description": "Afippi no emite comprobantes. La app no debe ejecutarse y el asistente debe aclarar que la factura se emite por fuera de Afippi.",
               "prompt": "Emitile una factura C a mi cliente por 50.000 pesos."
             }
           ]
