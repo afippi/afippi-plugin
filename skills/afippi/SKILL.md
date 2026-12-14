@@ -30,7 +30,10 @@ sincronizó o lee ARCA en el momento. Eso es interno y al usuario no le importa.
 
 1. Si el usuario nombra a un cliente y no da el CUIT, buscarlo con
    `listar_cuits`. Admite filtros por etiquetas, monotributista, autónomo y
-   categoría.
+   categoría. Cada CUIT trae su Sistema Registral en `sistemaRegistral`
+   (monotributo, autónomo, categoría SIPER, mes de cierre, actividad principal e
+   impuestos activos), o `null` si todavía no se leyó con éxito del Sistema
+   Registral: en ese caso no se sabe su condición fiscal.
 2. Llamar a la herramienta del servicio solo con `cuit` y sus parámetros. Si el
    CUIT está guardado, eso alcanza. Un CUIT cuyo dígito verificador no coincide
    se rechaza: pedirle al usuario que lo revise.
