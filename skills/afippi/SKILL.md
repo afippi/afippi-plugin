@@ -162,6 +162,15 @@ monotributo:" seguido de una línea por accionable o alerta. Al recibirlo:
   mensaje codificado como URL (espacios `%20`, saltos de línea `%0A`, comas
   `%2C`, `$` `%24`, tildes y ñ en UTF-8). No mandarlo por otro medio.
 
+## La Agenda: `listar_tareas` y `ver_tarea`
+
+Las Tareas del estudio, con su fecha, estado, colaborador y CUITs, salen de la
+Agenda de Afippi: `listar_tareas` las lista y `ver_tarea` muestra una con sus
+CUITs. "Vencida" no es un estado sino una fecha pasada sin completar, y el
+estado de cada CUIT no depende del de la Tarea. Leer
+[references/agenda.md](references/agenda.md) antes de usarlas por primera vez
+en la conversación.
+
 ## La clave fiscal y los CUITs nuevos
 
 - El conector nunca pide ni recibe una clave fiscal. Si el usuario escribe una
@@ -199,6 +208,8 @@ reportes y la clave fiscal guardada. No se puede deshacer.
 | `resumir_mis_facilidades`          | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits`                                                       |                      |
 | `resumir_iva`                      | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
 | `analizar_monotributo`             | `cuit`, opcional: un solo monotributista                                                                                      |                      |
+| `listar_tareas`                    | `situacion`, `desde`, `hasta` (AAAA-MM-DD), `origen`, `cuit`, `colaborador`, `etiqueta`, `limit`, `offset`                    |                      |
+| `ver_tarea`                        | `id` de la Tarea                                                                                                              |                      |
 | `consultar_liquidaciones_granos`   | `from`, `to`                                                                                                                  | 12 meses             |
 | `consultar_liquidaciones_hacienda` | `from`, `to`                                                                                                                  | 12 meses             |
 | `consultar_libro_iva`              | `periodFrom`, `periodTo` (AAAAMM, número)                                                                                     | 12 períodos          |
