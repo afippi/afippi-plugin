@@ -32,7 +32,7 @@ el calendario.
 - `cuit` deja las Tareas en las que está ese CUIT guardado; `colaborador` y
   `etiqueta` van por nombre. Si el nombre no existe, la respuesta lista los que
   hay.
-- `resumen` cuenta vencidas, pendientes y completadas de toda la selección, no
+- `situaciones` cuenta vencidas, pendientes y completadas de toda la selección, no
   solo de la página. Seguir con `offset` mientras `pagination.total` supere lo
   recibido.
 - `cuits` cuenta los CUITs de cada Tarea por estado. Para verlos uno por uno,

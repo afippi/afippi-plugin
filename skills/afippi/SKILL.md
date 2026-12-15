@@ -7,7 +7,8 @@ description: Consulta la información de los clientes de un estudio contable gua
 
 El conector de Afippi sirve para ver la información que Afippi tiene de los
 CUITs guardados en la cuenta del usuario. `submit_feedback` le deja un
-comentario al equipo de Afippi.
+comentario al equipo de Afippi, y `leer_guia` devuelve esta guía y sus
+referencias: con esta guía cargada no hace falta llamarla.
 
 ## Lo que ve el usuario
 
@@ -40,10 +41,14 @@ resuelve en Afippi.
 
 Toda `consultar_*` responde `syncedAt` y `data`.
 
+Toda respuesta trae primero `resumen`: lo que la herramienta dice de esos datos,
+como qué CUITs se resumieron, cuáles no tienen datos y por qué. Leerlo antes que
+el resto: explica lo que los datos solos no dicen.
+
 - `syncedAt` es cuándo Afippi actualizó esos datos. Mencionarlo como fecha de
   los datos cuando la antigüedad importa, por ejemplo al informar una deuda.
 - `data: null` con `syncedAt: null` significa que Afippi no tiene ese servicio
-  para ese CUIT. Si el texto dice que todavía está haciendo la primera
+  para ese CUIT. Si `resumen` dice que todavía está haciendo la primera
   sincronización, los datos van a estar cuando termine: probar de nuevo en unos
   minutos. Si no, el servicio no está disponible para ese CUIT, por ejemplo la
   CCMA de una persona jurídica. No es lo mismo que "no tiene datos": decirlo
@@ -89,8 +94,8 @@ Todas funcionan igual:
   anteriores: decirlo así, no como cero. Con `bloqueosSincronizacion`, Afippi no
   puede actualizarlo: los datos son los de la última sincronización que
   funcionó.
-- Con `syncedAt: null`, el texto de la respuesta dice qué CUITs todavía están
-  en su primera sincronización: sus datos van a estar cuando termine. Con error
+- Con `syncedAt: null`, `resumen` dice qué CUITs todavía están en su primera
+  sincronización: sus datos van a estar cuando termine. Con error
   o bloqueos, contarle al usuario la causa y cómo se resuelve, por ejemplo
   corregir la clave en Afippi. No recomendar el `consultar_*`: devolvería lo
   mismo.
@@ -130,8 +135,8 @@ con `cuit`, el de uno solo.
 - En los clientes que muestran apps, la respuesta se ve como un tablero: no
   repetir la lista en el chat. Debajo, contar en pocas palabras qué hay que
   resolver primero y quiénes quedaron afuera por `sinDatos`, con su motivo.
-- Si el cliente no muestra apps, responder con la lista del texto de la
-  respuesta: cada monotributista con sus accionables y alertas, del más grave al
+- Si el cliente no muestra apps, responder con la lista de la respuesta:
+  cada monotributista con sus accionables y alertas, del más grave al
   menos grave, y después los de `sinDatos`.
 - Al terminar, ofrecer avisarles por mail con el conector de email que tenga el
   usuario. Si acepta, buscar los emails con `listar_cuits`, preguntar si quiere
