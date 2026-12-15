@@ -41,8 +41,5 @@ Necesitás una cuenta de Afippi con la suscripción activa o en período de prue
 
 - `skills/afippi/`: cómo consultar, qué trae cada servicio y guías para tareas
   contables frecuentes.
-- `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` y `.mcp.json`:
-  manifiesto, marketplace y conector para Claude.
-- `plugin.json` y `mcp.json`: manifiesto, conector y datos de revisión para
-  ChatGPT.
-- `assets/`: el logo.
+- `.claude-plugin/` y `.mcp.json`: manifiesto, marketplace, ícono y conector
+  para Claude.
