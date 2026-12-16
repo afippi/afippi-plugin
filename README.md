@@ -5,13 +5,8 @@ tiene de los clientes de tu estudio contable.
 
 ## Instalación
 
-En Claude Code:
-
-```
-/plugin install afippi --marketplace afippi/afippi-plugin
-```
-
-En Claude y ChatGPT, buscá Afippi en el directorio de conectores o apps.
+Buscá Afippi en el directorio de plugins y conectores de Claude o en el de apps
+de ChatGPT.
 
 ## Cómo se usa
 
@@ -51,5 +46,4 @@ no paga y no cambia accesos.
 
 - `skills/afippi/`: cómo consultar, qué trae cada servicio y guías para tareas
   contables frecuentes.
-- `.claude-plugin/` y `.mcp.json`: manifiesto, marketplace, ícono y conector
-  para Claude.
+- El manifiesto, el ícono y la dirección del conector.
