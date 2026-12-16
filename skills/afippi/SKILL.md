@@ -20,11 +20,12 @@ referencias: con esta guía cargada no hace falta llamarla.
 ## Elegir cómo consultar
 
 1. Si el usuario nombra a un cliente y no da el CUIT, buscarlo con
-   `listar_cuits`. Admite filtros por etiquetas, monotributista, autónomo y
-   categoría. Cada CUIT trae su Sistema Registral en `sistemaRegistral`
-   (monotributo, autónomo, categoría SIPER, mes de cierre, actividad principal e
-   impuestos activos), o `null` si todavía no se leyó con éxito del Sistema
-   Registral: en ese caso no se sabe su condición fiscal.
+   `listar_cuits`. Admite filtros por etiquetas, monotributista, autónomo,
+   categoría e impuestos (ver «Clientes inscriptos en un impuesto»). Cada CUIT
+   trae su Sistema Registral en `sistemaRegistral` (monotributo, autónomo,
+   categoría SIPER, mes de cierre, actividad principal e impuestos activos), o
+   `null` si todavía no se leyó con éxito del Sistema Registral: en ese caso no
+   se sabe su condición fiscal.
 2. Llamar a la herramienta del servicio solo con `cuit` y sus parámetros. Si el
    CUIT está guardado, eso alcanza. Un CUIT cuyo dígito verificador no coincide
    se rechaza: pedirle al usuario que lo revise.
@@ -36,6 +37,40 @@ referencias: con esta guía cargada no hace falta llamarla.
 CUIT, por ejemplo una clave fiscal rechazada. Si el usuario pregunta por
 el estado de sus clientes, o por uno que tiene algo ahí, contárselo: se
 resuelve en Afippi.
+
+## Clientes inscriptos en un impuesto
+
+Para "¿qué clientes tienen Bienes Personales?", "¿quiénes son responsables
+inscriptos en IVA?" o "¿cuáles son empleadores?", llamar a `listar_cuits` con
+`inscriptoEn`. No recorrer `sistemaRegistral.impuestos` de todos los CUITs ni
+llamar a `consultar_sistema_registral` uno por uno: se pierden clientes.
+
+- `inscriptoEn` es una lista de claves del enum: devuelve los CUITs que tienen
+  activo al menos uno de esos impuestos. `pagination.total` es la cantidad
+  exacta: si supera lo devuelto, pedir la página siguiente con `offset`.
+- Si el usuario nombra un impuesto que abarca varias claves, mandarlas todas
+  juntas en la misma llamada:
+
+  | El usuario dice                  | `inscriptoEn`                                                                                                    |
+  | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+  | Bienes Personales                | `bienes_personales` (si pregunta por acciones y participaciones, `bienes_personales_acciones_participaciones`)   |
+  | Ganancias                        | `ganancias_personas_fisicas`, `ganancias_sociedades`                                                             |
+  | IVA, responsable inscripto       | `iva` (exento: `iva_exento`)                                                                                     |
+  | Monotributo                      | no usar `inscriptoEn`: filtrar con `monotributista: true`                                                        |
+  | Autónomos                        | `autonomos`                                                                                                      |
+  | Empleadores, cargas sociales     | `empleador_aportes_seguridad_social`                                                                             |
+  | Ingresos Brutos, sin más detalle | todas las claves `iibb_*`                                                                                        |
+  | Ingresos Brutos de una provincia | las claves `iibb_*` de esa provincia, más `iibb_convenio_multilateral` si también interesa Convenio Multilateral |
+  | Convenio Multilateral            | `iibb_convenio_multilateral`                                                                                     |
+  | Contribución municipal           | las claves `contribucion_municipal_*` de esa provincia                                                           |
+
+- Para clientes inscriptos en **todos** los impuestos de una lista (por
+  ejemplo, IVA y Ganancias a la vez), no alcanza con una llamada: el filtro es
+  por al menos uno. Pedir cada impuesto por separado y cruzar los CUITs.
+- Un CUIT del que Afippi todavía no tiene el Sistema Registral no entra en el
+  filtro: en `listar_cuits` sin filtro aparece con `sistemaRegistral: null`.
+- Los filtros de `listar_cuits` también sirven en los `resumir_*`: por ejemplo,
+  `resumir_ccma` con `inscriptoEn: ["autonomos"]`.
 
 ## Leer la respuesta
 
