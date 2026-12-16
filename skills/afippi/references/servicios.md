@@ -23,13 +23,17 @@ como números.
 ## Mis Comprobantes
 
 `consultar_mis_comprobantes` → `{ recibidos, emitidos }`. El rango filtra por
-fecha de emisión.
+fecha de emisión y no puede superar 3 meses. Con `cuitContraparte`, solo los
+recibidos de ese emisor y los emitidos a ese receptor, en un rango de hasta 12
+meses.
 
 Campos de cada comprobante:
 
 - `fechaDeEmision`, `tipo` (código de comprobante), `puntoDeVenta`,
   `numeroDesde`, `numeroHasta`, `codigoAutorizacion` (CAE).
-- `moneda`, `tipoCambio`, `impTotal` (en la moneda del comprobante).
+- `moneda`, `tipoCambio`, `impTotal` (en la moneda del comprobante, no en
+  pesos) e `impTotalPesos` (el total en pesos). Para sumar o comparar con
+  importes en pesos, usar `impTotalPesos`.
 - `impNetoGravadoTotal`, `impNetoNoGravado`, `impOpExentas`, `otrosTributos`,
   `iva` (total de IVA).
 - Apertura por alícuota: `impNetoGravadoIva0`, `impNetoGravadoIva2,5`, `iva25`,
@@ -162,7 +166,7 @@ sincroniza.
 ## Mis Retenciones
 
 `consultar_mis_retenciones` → `{ retencionesPercepciones }`. El rango filtra por
-fecha de la retención. Cada una:
+fecha de la retención; con `cuitContraparte`, solo las de ese agente. Cada una:
 
 - `cuitAgente`, `denominacionAgente` (quien retuvo o percibió).
 - `tipoImpuesto` (impositivas, seguridad social o aduaneras), `codigoImpuesto`,

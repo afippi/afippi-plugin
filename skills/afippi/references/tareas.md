@@ -66,8 +66,8 @@ la CCMA. Si no está guardado:
 
 1. `consultar_sistema_registral`: categoría vigente (`monotributoCategory`).
 2. `consultar_mis_comprobantes` de los últimos 12 meses, en llamadas de hasta 3
-   meses: sumar `impTotal` de emitidos mes a mes, restando las notas de crédito
-   y convirtiendo con `tipoCambio` los que no están en pesos.
+   meses: sumar `impTotalPesos` de emitidos mes a mes, restando las notas de
+   crédito.
 3. Comparar el acumulado de 12 meses con el tope de ingresos brutos de la
    categoría. Los topes cambian con cada actualización de la escala: si no se conoce
    el vigente, pedírselo al usuario o buscarlo, y no usar uno de memoria.
@@ -75,6 +75,26 @@ la CCMA. Si no está guardado:
 
 Informar el acumulado, la categoría actual, cuánto falta para el tope y, si lo
 supera, que corresponde recategorización o que hay riesgo de exclusión.
+
+## Conciliación de cobros y pagos de un cliente
+
+1. Para cada movimiento del extracto, identificar la contraparte y buscar su
+   CUIT (en el extracto, en la descripción o preguntándole al usuario).
+2. `consultar_mis_comprobantes` con `cuitContraparte`: los recibidos para un
+   pago a un proveedor y los emitidos para un cobro de un cliente. Con
+   `cuitContraparte` el rango llega a 12 meses: buscar desde unos meses antes
+   del movimiento, porque se suele cobrar o pagar una factura de un mes
+   anterior.
+3. Comparar el importe del movimiento con `impTotalPesos`, no con `impTotal`,
+   que está en la moneda del comprobante. Si la factura está en otra moneda, el
+   tipo de cambio del día del cobro o pago puede no coincidir con `tipoCambio`:
+   decir la diferencia.
+4. Si el cobro llega con menos que el total, `consultar_mis_retenciones` con
+   `cuitContraparte` igual al CUIT del cliente: las retenciones que practicó
+   explican la diferencia.
+
+Presentar cada movimiento con el comprobante que lo concilia o como pendiente,
+y no repetir una consulta que ya se hizo con los mismos parámetros.
 
 ## IVA a pagar de una cartera de clientes
 

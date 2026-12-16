@@ -303,8 +303,8 @@ leen personas, junto con el usuario que lo envió.
 
 Para armar el estado de deuda de un cliente, la posición de IVA de un mes, el
 control de notificaciones, el control de facturación de un monotributista, la
-facturación, las retenciones o la deuda de una cartera de clientes,
-seguir [references/tareas.md](references/tareas.md).
+conciliación de cobros y pagos de un cliente, la facturación, las retenciones o
+la deuda de una cartera de clientes, seguir [references/tareas.md](references/tareas.md).
 
 Afippi entrega datos. Las conclusiones fiscales son del asistente y del
 contador: presentar los números con el servicio del que salen y su fecha, y
