@@ -20,12 +20,14 @@ referencias: con esta guía cargada no hace falta llamarla.
 ## Elegir cómo consultar
 
 1. Si el usuario nombra a un cliente y no da el CUIT, buscarlo con
-   `listar_cuits`. Admite filtros por etiquetas, monotributista, autónomo,
-   categoría e impuestos (ver «Clientes inscriptos en un impuesto»). Cada CUIT
-   trae su Sistema Registral en `sistemaRegistral` (monotributo, autónomo,
-   categoría SIPER, mes de cierre, actividad principal e impuestos activos), o
-   `null` si todavía no se leyó con éxito del Sistema Registral: en ese caso no
-   se sabe su condición fiscal.
+   `listar_cuits` y `busqueda`: su apellido, nombre o razón social, o parte del
+   CUIT. Cada palabra tiene que aparecer en el nombre: ante la duda, buscar
+   solo por el apellido. Si vuelve más de uno, preguntar cuál. Admite también
+   filtros por etiquetas, monotributista, autónomo, categoría e impuestos (ver
+   «Clientes inscriptos en un impuesto»). Cada CUIT trae su Sistema Registral en
+   `sistemaRegistral` (monotributo, autónomo, categoría SIPER, mes de cierre,
+   actividad principal e impuestos activos), o `null` si todavía no se leyó con
+   éxito del Sistema Registral: en ese caso no se sabe su condición fiscal.
 2. Llamar a la herramienta del servicio solo con `cuit` y sus parámetros. Si el
    CUIT está guardado, eso alcanza. Un CUIT cuyo dígito verificador no coincide
    se rechaza: pedirle al usuario que lo revise.
@@ -121,8 +123,8 @@ o para el detalle, el `consultar_*` del mismo servicio.
 Todas funcionan igual:
 
 - `cuits` elige los CUITs; sin enviarlo, entran todos los guardados. Admiten los
-  filtros de `listar_cuits` y su paginación: si `pagination.total` supera lo
-  devuelto, pedir la página siguiente con `offset`.
+  filtros de `listar_cuits`, `busqueda` incluida, y su paginación: si
+  `pagination.total` supera lo devuelto, pedir la página siguiente con `offset`.
 - Cada CUIT de la página vuelve con su respuesta. `syncedAt` es la última
   lectura exitosa, no el último intento: decir esa fecha al informar los datos.
 - Con `syncedAt: null` o con `errorSincronizacion`, el dato no se sabe y viene
