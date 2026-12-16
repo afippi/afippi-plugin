@@ -96,6 +96,23 @@ del total a los que pagan exactamente ese importe.
 4. Para cruzar la DDJJ de un cliente con sus comprobantes, `consultar_libro_iva`
    de ese CUIT y período.
 
+## Deducciones de ingresos brutos de Convenio Multilateral
+
+"¿Cuánto le retuvieron de ingresos brutos a este cliente en octubre?" o "¿qué
+deducciones tienen mis clientes de Convenio Multilateral este mes?":
+`consultar_deducciones_convenio_multilateral` para un cliente, con el detalle
+de cada deducción, o `resumir_deducciones_convenio_multilateral` para varios,
+con los períodos del pedido.
+
+1. Presentar el total de cada período por jurisdicción, separando retenciones
+   de percepciones y nombrando el régimen. La jurisdicción `null` agrupa las
+   retenciones bancarias y las SIRTAC informadas sin jurisdicción: mostrarla
+   aparte, con el desglose de `porRegimen`.
+2. Aclarar que un agente puede informar tarde: el período en curso
+   (`parcial`) y el anterior pueden crecer.
+3. Listar aparte los `noAdheridos` (no están en Convenio Multilateral) y los
+   clientes sin dato, con su motivo.
+
 ## Facturación, retenciones o deuda de una cartera de clientes
 
 Con el `resumir_*` del servicio: `resumir_mis_comprobantes`,

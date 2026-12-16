@@ -10,6 +10,7 @@ como números.
 - [Libro IVA Digital](#libro-iva-digital)
 - [DDJJ de IVA](#ddjj-de-iva)
 - [Mis Retenciones](#mis-retenciones)
+- [Convenio Multilateral](#convenio-multilateral)
 - [CCMA](#ccma)
 - [Sistema de Cuentas Tributarias](#sistema-de-cuentas-tributarias)
 - [Mis Facilidades](#mis-facilidades)
@@ -185,6 +186,70 @@ fecha de la retención. Cada una:
   `codigoImpuesto` e `impuesto`, su nombre (el código solo no alcanza: 217 es
   impositivo y aduanero), `tipoOperacion` (`retencion` o `percepcion`),
   `importe` y `cantidadComprobantes`.
+
+## Convenio Multilateral
+
+Las retenciones y percepciones de ingresos brutos de Convenio Multilateral que le
+practicaron al CUIT (sus deducciones), por período. Son cuatro regímenes:
+
+- Retenciones bancarias (SIRCREB y SIRCUPA): las de bancos y billeteras sobre
+  una cuenta. No se informan por jurisdicción.
+- Retenciones SIRTAC: las de las plataformas de pago y cobro.
+- Percepciones SIRPEI: las de la Aduana en una importación.
+- Retenciones y percepciones SIRCAR: las de los agentes de recaudación de las
+  jurisdicciones.
+
+Afippi lee las deducciones desde enero del año anterior a su primera
+sincronización, y los períodos recientes se actualizan todos los días: un agente
+que informa tarde agrega deducciones a un período ya cerrado. Un CUIT que no
+figura adherido a Convenio Multilateral no tiene deducciones.
+
+`consultar_deducciones_convenio_multilateral` → `{ retencionesBancarias,
+retencionesSirtac, percepcionesSirpei, deduccionesSircar }`, entre
+`periodFrom` y `periodTo` (AAAAMM). Toda deducción trae su `periodo` (AAAAMM) y
+las que tienen jurisdicción, su `jurisdiccion` (código 901 a 924) y
+`jurisdiccionNombre`. Nombrar la jurisdicción, nunca el código.
+
+- `retencionesBancarias`: `cuitAgente`, `denominacionAgente` (el banco o la
+  billetera), `cbuCvu` e `importeRetenido`, uno por agente, cuenta y período.
+- `retencionesSirtac`: `cuitAgente`, `denominacionAgente`, `fechaRetencion`,
+  `ddjj` del agente, `codigoRegistro` (1 retención, 2 informativo, siempre en
+  cero, 5 sobretasa) e `importeRetenido`. `jurisdiccion` 0, con
+  `jurisdiccionNombre` `null`, es una operación que el agente informó sin
+  jurisdicción.
+- `percepcionesSirpei`: `idExterno` del despacho, `fechaDespacho` e
+  `importePercibido`, una por despacho y jurisdicción.
+- `deduccionesSircar`: `tipo` (`retencion` o `percepcion`), `cuitAgente`,
+  `denominacionAgente`, `ddjj` y `rectificativa` del agente, el comprobante
+  (`nroComprobante`, `tipoComprobante`, `letraComprobante`), `regimen` y
+  `regimenDescripcion`, `montoSujeto`, `alicuota` (porcentaje, como texto),
+  `importe`, `fecha` y, en las retenciones, la constancia (`fechaConstancia`,
+  `nroConstancia`). Dos filas iguales son dos deducciones.
+
+Un importe negativo es una devolución o anulación del agente.
+
+`resumir_deducciones_convenio_multilateral` → `{ data, noGuardados,
+excluidosPorFiltro, noAdheridos, pagination }`, entre `periodoDesde` y
+`periodoHasta` (AAAAMM, hasta el mes actual). Una entrada de `data` por CUIT con
+sus datos (`cuit`, `nombre`…), `syncedAt`, `errorSincronizacion`,
+`bloqueosSincronizacion`, `datosDesde` y `datosHasta` (AAAA-MM-DD, lo
+sincronizado), `totales` y `periodos`.
+
+- `totales` (`null` sin dato): `importe`, `porJurisdiccion` (la suma de los
+  períodos con datos) y `periodosSinDatos` y `periodosParciales` (AAAAMM). Se
+  leen como `mesesSinDatos` y `mesesParciales` en los resúmenes por mes.
+- `periodos`: cada período del rango con `estado` (`completo`, `parcial` o
+  `sinDatos`), `importe` y `porJurisdiccion`, que vienen en `null` si es
+  `sinDatos`.
+- Cada elemento de `porJurisdiccion`: `jurisdiccion` (el nombre),
+  `codigoJurisdiccion`, `importe` y `porRegimen`, con `regimen` (`bancaria`,
+  `sirtac`, `sirpei` o `sircar`), `tipo` (`retencion` o `percepcion`),
+  `importe` y `cantidad`. La jurisdicción `null` junta las retenciones
+  bancarias y las SIRTAC sin jurisdicción: presentarla como "sin jurisdicción",
+  no como una provincia.
+- `noAdheridos` son los CUITs elegidos que no figuran adheridos a Convenio
+  Multilateral: no se resumen ni cuentan en `pagination.total`. No son CUITs
+  sin datos: decir que no están en Convenio Multilateral.
 
 ## CCMA
 

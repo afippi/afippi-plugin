@@ -107,15 +107,16 @@ una sola llamada, con lo que Afippi sincronizó. Usarlas cuando el usuario pide
 el dato de varios clientes, de todos o de los de una etiqueta. Para un solo CUIT,
 o para el detalle, el `consultar_*` del mismo servicio.
 
-| Herramienta                | Resume                                                                                  | Detalle                      |
-| -------------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
-| `resumir_mis_retenciones`  | retenciones y percepciones por impuesto                                                 | `consultar_mis_retenciones`  |
-| `resumir_mis_comprobantes` | emitidos, recibidos y saldo técnico de IVA                                              | `consultar_mis_comprobantes` |
-| `resumir_sct`              | deuda del SCT                                                                           | `consultar_sct`              |
-| `resumir_ccma`             | saldos de la CCMA, último pago y último período devengado                               | `consultar_ccma`             |
-| `resumir_dfe`              | Notificaciones y Mensajes sin ver del DFE                                               | `consultar_dfe`              |
-| `resumir_mis_facilidades`  | Cuotas Impagas, débitos rechazados, próxima Cuota y caducidades recientes de los planes | `consultar_mis_facilidades`  |
-| `resumir_iva`              | DDJJ de IVA de un período: saldo a pagar y determinación                                | `consultar_ddjj_iva`         |
+| Herramienta                                 | Resume                                                                                            | Detalle                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `resumir_mis_retenciones`                   | retenciones y percepciones por impuesto                                                           | `consultar_mis_retenciones`                   |
+| `resumir_mis_comprobantes`                  | emitidos, recibidos y saldo técnico de IVA                                                        | `consultar_mis_comprobantes`                  |
+| `resumir_sct`                               | deuda del SCT                                                                                     | `consultar_sct`                               |
+| `resumir_ccma`                              | saldos de la CCMA, último pago y último período devengado                                         | `consultar_ccma`                              |
+| `resumir_dfe`                               | Notificaciones y Mensajes sin ver del DFE                                                         | `consultar_dfe`                               |
+| `resumir_mis_facilidades`                   | Cuotas Impagas, débitos rechazados, próxima Cuota y caducidades recientes de los planes           | `consultar_mis_facilidades`                   |
+| `resumir_iva`                               | DDJJ de IVA de un período: saldo a pagar y determinación                                          | `consultar_ddjj_iva`                          |
+| `resumir_deducciones_convenio_multilateral` | retenciones y percepciones de ingresos brutos de Convenio Multilateral por período y jurisdicción | `consultar_deducciones_convenio_multilateral` |
 
 Todas funcionan igual:
 
@@ -140,17 +141,21 @@ Todas funcionan igual:
   Las dos listas se repiten iguales en todas las páginas.
 
 Las que resumen un rango de meses (`desde` y `hasta`, que no puede ser
-posterior al mes actual):
+posterior al mes actual) o de períodos (`periodoDesde` y `periodoHasta`):
 
 - `datosDesde` y `datosHasta` son los días que Afippi tiene sincronizados. Los
   `totales` suman solo lo que hay. `totales.mesesSinDatos` son meses del rango
   fuera de lo sincronizado: presentarlos como período no disponible, no como
   meses en cero. `totales.mesesParciales` son meses sincronizados solo hasta
   `datosHasta`, como el mes en curso: aclarar hasta qué día llegan. Con
-  bloqueos, lo posterior a `datosHasta` aparece en esas listas.
+  bloqueos, lo posterior a `datosHasta` aparece en esas listas. En los
+  resúmenes por período son `periodosSinDatos` y `periodosParciales`.
 - Con `incluirMeses: true`, cada mes de `meses` trae su `estado`: `completo`,
-  `parcial` o `sinDatos`, que trae sus importes en `null`. Solo un mes
-  `completo` en cero es un mes sin movimientos. `meses` multiplica el tamaño de
+  `parcial` o `sinDatos`, que trae sus importes en `null`, igual que cada
+  período de `periodos`, que viene siempre. Solo un mes o período `completo` en
+  cero es uno sin movimientos; en Convenio Multilateral, además, con
+  `porJurisdiccion` vacío (un período en cero puede tener registros SIRTAC
+  informativos o devoluciones). `meses` multiplica el tamaño de
   la respuesta: pedirlo solo si el usuario quiere la apertura mensual, y con un
   `limit` más chico.
 
@@ -236,34 +241,36 @@ reportes y la clave fiscal guardada. No se puede deshacer.
 
 ## Parámetros de cada herramienta
 
-| Herramienta                        | Parámetros propios                                                                                                            | Tope                 |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `consultar_mis_comprobantes`       | `from`, `to` (AAAA-MM-DD)                                                                                                     | 3 meses              |
-| `consultar_mis_retenciones`        | `from`, `to`                                                                                                                  | 12 meses             |
-| `resumir_mis_retenciones`          | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `impuestos`, `incluirMeses`, filtros y paginación de `listar_cuits` | 12 meses             |
-| `resumir_mis_comprobantes`         | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `incluirMeses`, filtros y paginación de `listar_cuits`              | 12 meses             |
-| `resumir_sct`                      | `cuits`, `deudaVencidaMinima`, filtros y paginación de `listar_cuits`                                                         |                      |
-| `resumir_ccma`                     | `cuits`, `saldoDeudorMinimo`, filtros y paginación de `listar_cuits`                                                          |                      |
-| `resumir_dfe`                      | `cuits`, `soloConNotificacionesSinVer`, filtros y paginación de `listar_cuits`                                                |                      |
-| `resumir_mis_facilidades`          | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits`                                                       |                      |
-| `resumir_iva`                      | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
-| `analizar_monotributo`             | `cuit`, opcional: un solo monotributista                                                                                      |                      |
-| `listar_tareas`                    | `situacion`, `desde`, `hasta` (AAAA-MM-DD), `origen`, `cuit`, `colaborador`, `etiqueta`, `limit`, `offset`                    |                      |
-| `ver_tarea`                        | `id` de la Tarea                                                                                                              |                      |
-| `consultar_liquidaciones_granos`   | `from`, `to`                                                                                                                  | 12 meses             |
-| `consultar_liquidaciones_hacienda` | `from`, `to`                                                                                                                  | 12 meses             |
-| `consultar_libro_iva`              | `periodFrom`, `periodTo` (AAAAMM, número)                                                                                     | 12 períodos          |
-| `consultar_ddjj_iva`               | `periodFrom`, `periodTo`                                                                                                      | 12 períodos          |
-| `consultar_ccma`                   | ninguno                                                                                                                       |                      |
-| `consultar_sct`                    | ninguno                                                                                                                       |                      |
-| `consultar_sistema_registral`      | ninguno                                                                                                                       |                      |
-| `consultar_dfe`                    | ninguno                                                                                                                       |                      |
-| `consultar_dfe_contenido`          | `id` de la comunicación                                                                                                       |                      |
-| `consultar_mis_facilidades`        | `planes`, opcional: números de plan                                                                                           |                      |
+| Herramienta                                   | Parámetros propios                                                                                                            | Tope                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `consultar_mis_comprobantes`                  | `from`, `to` (AAAA-MM-DD)                                                                                                     | 3 meses              |
+| `consultar_mis_retenciones`                   | `from`, `to`                                                                                                                  | 12 meses             |
+| `resumir_mis_retenciones`                     | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `impuestos`, `incluirMeses`, filtros y paginación de `listar_cuits` | 12 meses             |
+| `resumir_mis_comprobantes`                    | `desde`, `hasta` (AAAA-MM, hasta el mes actual), `cuits`, `incluirMeses`, filtros y paginación de `listar_cuits`              | 12 meses             |
+| `resumir_sct`                                 | `cuits`, `deudaVencidaMinima`, filtros y paginación de `listar_cuits`                                                         |                      |
+| `resumir_ccma`                                | `cuits`, `saldoDeudorMinimo`, filtros y paginación de `listar_cuits`                                                          |                      |
+| `resumir_dfe`                                 | `cuits`, `soloConNotificacionesSinVer`, filtros y paginación de `listar_cuits`                                                |                      |
+| `resumir_mis_facilidades`                     | `cuits`, `soloConCuotasImpagas`, filtros y paginación de `listar_cuits`                                                       |                      |
+| `resumir_iva`                                 | `periodo` (AAAAMM, número; por defecto el mes anterior), `cuits`, `saldoAPagarMinimo`, filtros y paginación de `listar_cuits` | 23 períodos cerrados |
+| `resumir_deducciones_convenio_multilateral`   | `periodoDesde`, `periodoHasta` (AAAAMM, número; hasta el mes actual), `cuits`, filtros y paginación de `listar_cuits`         | 12 períodos          |
+| `analizar_monotributo`                        | `cuit`, opcional: un solo monotributista                                                                                      |                      |
+| `listar_tareas`                               | `situacion`, `desde`, `hasta` (AAAA-MM-DD), `origen`, `cuit`, `colaborador`, `etiqueta`, `limit`, `offset`                    |                      |
+| `ver_tarea`                                   | `id` de la Tarea                                                                                                              |                      |
+| `consultar_liquidaciones_granos`              | `from`, `to`                                                                                                                  | 12 meses             |
+| `consultar_liquidaciones_hacienda`            | `from`, `to`                                                                                                                  | 12 meses             |
+| `consultar_libro_iva`                         | `periodFrom`, `periodTo` (AAAAMM, número)                                                                                     | 12 períodos          |
+| `consultar_ddjj_iva`                          | `periodFrom`, `periodTo`                                                                                                      | 12 períodos          |
+| `consultar_deducciones_convenio_multilateral` | `periodFrom`, `periodTo` (AAAAMM, número)                                                                                     | 12 períodos          |
+| `consultar_ccma`                              | ninguno                                                                                                                       |                      |
+| `consultar_sct`                               | ninguno                                                                                                                       |                      |
+| `consultar_sistema_registral`                 | ninguno                                                                                                                       |                      |
+| `consultar_dfe`                               | ninguno                                                                                                                       |                      |
+| `consultar_dfe_contenido`                     | `id` de la comunicación                                                                                                       |                      |
+| `consultar_mis_facilidades`                   | `planes`, opcional: números de plan                                                                                           |                      |
 
 Para un período más largo que el tope, partirlo en varias llamadas. Las
 respuestas no se paginan: Mis Comprobantes y Libro IVA devuelven hasta 5000
-comprobantes por llamada, así que conviene empezar por el rango más chico que
+comprobantes por llamada, y Convenio Multilateral hasta 5000 deducciones, así que conviene empezar por el rango más chico que
 responde la pregunta.
 
 Abrir una comunicación con `consultar_dfe_contenido` la deja marcada como leída
