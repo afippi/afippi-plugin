@@ -31,14 +31,10 @@ referencias: con esta guía cargada no hace falta llamarla.
 2. Llamar a la herramienta del servicio solo con `cuit` y sus parámetros. Si el
    CUIT está guardado, eso alcanza. Un CUIT cuyo dígito verificador no coincide
    se rechaza: pedirle al usuario que lo revise.
-3. Si el CUIT no está guardado, la herramienta lo dice y responde el link de
-   Afippi donde se agrega. Contárselo al usuario con ese link: se consulta acá
-   una vez que Afippi lo sincronizó.
+3. Si el CUIT no está guardado, explicar que no hay datos disponibles en esta cuenta.
 
-`listar_cuits` dice en `bloqueosSincronizacion` qué impide actualizar cada
-CUIT, por ejemplo una clave fiscal rechazada. Si el usuario pregunta por
-el estado de sus clientes, o por uno que tiene algo ahí, contárselo: se
-resuelve en Afippi.
+`listar_cuits` indica en `bloqueosSincronizacion` si Afippi pudo actualizar el
+CUIT. Si hay bloqueos, avisar al usuario y sugerirle que revise el estado en Afippi.
 
 ## Clientes inscriptos en un impuesto
 
@@ -134,11 +130,9 @@ Todas funcionan igual:
   funcionó.
 - Con `syncedAt: null`, `resumen` dice qué CUITs todavía están en su primera
   sincronización: sus datos van a estar cuando termine. Con error
-  o bloqueos, contarle al usuario la causa y cómo se resuelve, por ejemplo
-  corregir la clave en Afippi. No recomendar el `consultar_*`: devolvería lo
-  mismo.
-- `noGuardados` son CUITs pedidos que no están en la cuenta: se agregan en
-  Afippi. `excluidosPorFiltro` son CUITs pedidos que están guardados pero no
+  o bloqueos, indicar qué datos faltan y sugerir revisar el estado en Afippi.
+  No recomendar el `consultar_*` porque devolvería lo mismo.
+- `noGuardados` son CUITs pedidos que no están en la cuenta. `excluidosPorFiltro` son CUITs pedidos que están guardados pero no
   cumplen los filtros: mencionarlos para que el usuario sepa que no entraron.
   Las dos listas se repiten iguales en todas las páginas.
 
@@ -218,26 +212,23 @@ estado de cada CUIT no depende del de la Tarea. Leer
 [references/agenda.md](references/agenda.md) antes de usarlas por primera vez
 en la conversación.
 
-## La clave fiscal y los CUITs nuevos
+## Alcance del conector
 
-- El conector nunca pide ni recibe una clave fiscal. Si el usuario escribe una
-  en la conversación, no usarla ni repetirla.
-- Los CUITs se agregan en Afippi, no desde el conector, uno por uno o desde un
-  Excel. Si el usuario quiere agregar clientes, indicarle que lo haga en
-  Afippi: se consultan acá una vez sincronizados.
+- El conector consulta los datos ya sincronizados del estudio. No da de alta
+  CUITs ni ejecuta sincronizaciones.
+- Nunca pedir, usar ni repetir secretos que el usuario comparta en el chat.
 - No hablar de precios ni de planes: si pregunta, remitirlo a su cuenta de
   Afippi.
 
 ## Eliminar un CUIT
 
 `eliminar_cuit` borra el CUIT de la cuenta con todo lo que Afippi sincronizó de
-él: comprobantes, cuentas corrientes, DFE, libros, declaraciones juradas,
-reportes y la clave fiscal guardada. No se puede deshacer.
+él y todos sus datos guardados. No se puede deshacer.
 
 - Llamarla solo cuando el usuario pide eliminar ese CUIT. Antes, decirle el
   nombre y el CUIT que se va a eliminar y que se pierde todo lo que Afippi
   guardó de él, y esperar que lo confirme.
-- Un representante con sociedades guardadas no se elimina: la herramienta
+- Un CUIT con sociedades vinculadas no se elimina: la herramienta
   nombra las sociedades. Eliminarlas primero solo si el usuario lo pide, una por
   una y con la misma confirmación.
 
@@ -280,17 +271,15 @@ en Afippi. Una notificación que todavía no se dio por notificada no se abre.
 
 ## Cuando algo falla
 
-| La herramienta dice                                     | Qué hacer                                                                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| El CUIT no está guardado                                | Se agrega en Afippi, en el link de la respuesta                                                                    |
-| Afippi todavía está haciendo la primera sincronización  | Probar de nuevo en unos minutos                                                                                    |
-| La clave fiscal guardada en Afippi fue rechazada        | Se corrige en Afippi. No pedir la clave por el chat                                                                |
-| Hay más comprobantes de los que entran en una respuesta | Repetir con un rango más chico                                                                                     |
-| Segundo factor de autenticación activado                | Afippi no puede actualizar los datos. Lo tiene que desactivar el contribuyente                                     |
-| La clave fiscal guardada en Afippi está vencida         | Avisarle al usuario. Afippi la renueva sola; si el contribuyente la cambia, hay que actualizarla también en Afippi |
-| Servicio no adherido                                    | El contribuyente tiene que adherirlo: Afippi no pudo                                                               |
-| Quien ingresa no representa al CUIT                     | Revisar que la delegación exista                                                                                   |
-| La suscripción no está activa o está pausada            | Transmitir el mensaje tal cual                                                                                     |
+| La herramienta dice                                     | Qué hacer                                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| El CUIT no está guardado                                | No hay datos disponibles para ese CUIT en esta cuenta                                  |
+| Afippi todavía está haciendo la primera sincronización  | Probar de nuevo en unos minutos                                                        |
+| Falló la sincronización                                 | Indicar qué datos faltan y sugerir revisar el estado del CUIT en Afippi                |
+| Hay más comprobantes de los que entran en una respuesta | Repetir con un rango más chico                                                         |
+| Servicio no adherido                                    | Afippi no puede adherirlo: indicar que hay que adherirlo y revisar el CUIT en Afippi   |
+| Afippi no tiene acceso a este servicio                  | No reintentar: indicar qué datos faltan y sugerir revisar el estado del CUIT en Afippi |
+| La suscripción no está activa o está pausada            | Transmitir el mensaje tal cual                                                         |
 
 ## Comentarios para el equipo de Afippi
 
@@ -305,10 +294,10 @@ leen personas, junto con el usuario que lo envió.
 - Un comentario por llamada, sobre algo que pasó de verdad, en una oración
   clara en `summary`. Si es sobre una herramienta, su nombre exacto en
   `tool_name`; si falta una, `tool_name` va vacío.
-- Sin CUITs, nombres, montos, claves ni otros datos de los clientes: describir
+- Sin CUITs, nombres, montos ni otros datos de los clientes: describir
   el problema, no el caso.
 - Los mensajes esperables de las herramientas, como un CUIT que no está
-  guardado o una clave rechazada, no son un problema del conector.
+  guardado o una sincronización fallida, no son un problema del conector.
 
 ## Tareas frecuentes
 

@@ -17,8 +17,7 @@ Conectá Afippi con tu cuenta y preguntá por un cliente o por un CUIT:
 - «Armá la posición de IVA de octubre de este CUIT.»
 
 El conector responde con lo que Afippi sincroniza todos los días para los CUITs
-guardados en tu cuenta. Los clientes se agregan en Afippi, no desde la
-conversación.
+guardados en tu cuenta. Las consultas no ejecutan sincronizaciones.
 
 Necesitás una cuenta de Afippi con la suscripción activa o en período de prueba.
 
@@ -38,7 +37,6 @@ no paga y no cambia accesos.
 ## Qué datos envía
 
 - Las consultas viajan a `mcp.afippi.com` con tu autorización de Afippi (OAuth).
-- El conector no pide ni recibe claves fiscales.
 - [Política de privacidad](https://afippi.com/privacidad) y
   [términos](https://afippi.com/terminos).
 
