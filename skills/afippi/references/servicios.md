@@ -221,8 +221,9 @@ las que tienen jurisdicción, su `jurisdiccion` (código 901 a 924) y
   cero, 5 sobretasa) e `importeRetenido`. `jurisdiccion` 0, con
   `jurisdiccionNombre` `null`, es una operación que el agente informó sin
   jurisdicción.
-- `percepcionesSirpei`: `idExterno` del despacho, `fechaDespacho` e
-  `importePercibido`, una por despacho y jurisdicción.
+- `percepcionesSirpei`: `idExterno` del despacho, `fechaDespacho` (`null`
+  cuando el despacho figura sin fecha) e `importePercibido`, una por despacho
+  y jurisdicción.
 - `deduccionesSircar`: `tipo` (`retencion` o `percepcion`), `cuitAgente`,
   `denominacionAgente`, `ddjj` y `rectificativa` del agente, el comprobante
   (`nroComprobante`, `tipoComprobante`, `letraComprobante`), `regimen` y
