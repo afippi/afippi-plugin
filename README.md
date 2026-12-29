@@ -23,20 +23,26 @@ Necesitás una cuenta de Afippi con la suscripción activa o en período de prue
 
 ## Qué puede hacer además de consultar
 
-Todas las herramientas solo leen, salvo dos:
+Tres herramientas cambian datos o envían información.
 
+- `consultar_dfe_contenido` marca la comunicación como leída en Afippi al
+  abrirla. Consultar la lista de comunicaciones no las marca como leídas.
 - `eliminar_cuit` borra un cliente de tu cuenta de Afippi con todo lo que
   Afippi guarda de él. No se puede deshacer. El asistente la usa solo si se lo
   pedís, y antes te pide que confirmes.
 - `submit_feedback` le envía al equipo de Afippi un comentario corto cuando una
   herramienta falla o falta, sin datos de tus clientes.
 
-El conector no envía mensajes ni mails, no publica, no presenta declaraciones,
-no paga y no cambia accesos.
+El conector no envía mensajes ni mails. Si lo pedís, el asistente puede
+preparar un mensaje de WhatsApp o usar tu conector de correo para avisarles
+a tus clientes. Afippi no presenta declaraciones, no paga ni cambia accesos.
 
 ## Qué datos envía
 
 - Las consultas viajan a `mcp.afippi.com` con tu autorización de Afippi (OAuth).
+- Afippi registra los pedidos y las respuestas con su proveedor de analítica
+  (PostHog). No recibe la conversación completa ni le entrega tus credenciales
+  fiscales al asistente.
 - [Política de privacidad](https://afippi.com/privacidad) y
   [términos](https://afippi.com/terminos).
 
