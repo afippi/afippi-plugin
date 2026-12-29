@@ -1,11 +1,8 @@
 {
   "name": "afippi",
   "displayName": "Afippi",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://docs.afippi.com/guias/asistentes/claude",
-  "supportUrl": "https://docs.afippi.com/guias/asistentes",
-  "termsOfServiceUrl": "https://afippi.com/terminos",
   "description": "Consultá desde una conversación la información que Afippi tiene de los clientes de tu estudio contable.",
   "author": {
     "name": "Afippi",
