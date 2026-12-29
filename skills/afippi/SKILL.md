@@ -40,11 +40,11 @@ CUIT. Si hay bloqueos, avisar al usuario y sugerirle que revise el estado en Afi
 
 Para "¿qué clientes tienen Bienes Personales?", "¿quiénes son responsables
 inscriptos en IVA?" o "¿cuáles son empleadores?", llamar a `listar_cuits` con
-`inscriptoEn`. No recorrer `sistemaRegistral.impuestos` de todos los CUITs ni
+`inscriptoEn`. No recorrer los `impuestos` de `sistemaRegistral` de todos los CUITs ni
 llamar a `consultar_sistema_registral` uno por uno: se pierden clientes.
 
 - `inscriptoEn` es una lista de claves del enum: devuelve los CUITs que tienen
-  activo al menos uno de esos impuestos. `pagination.total` es la cantidad
+  activo al menos uno de esos impuestos. El campo `total` de `pagination` es la cantidad
   exacta: si supera lo devuelto, pedir la página siguiente con `offset`.
 - Si el usuario nombra un impuesto que abarca varias claves, mandarlas todas
   juntas en la misma llamada:
@@ -120,7 +120,7 @@ Todas funcionan igual:
 
 - `cuits` elige los CUITs; sin enviarlo, entran todos los guardados. Admiten los
   filtros de `listar_cuits`, `busqueda` incluida, y su paginación: si
-  `pagination.total` supera lo devuelto, pedir la página siguiente con `offset`.
+  el campo `total` de `pagination` supera lo devuelto, pedir la página siguiente con `offset`.
 - Cada CUIT de la página vuelve con su respuesta. `syncedAt` es la última
   lectura exitosa, no el último intento: decir esa fecha al informar los datos.
 - Con `syncedAt: null` o con `errorSincronizacion`, el dato no se sabe y viene
@@ -139,10 +139,11 @@ Todas funcionan igual:
 Las que resumen un rango de meses (`desde` y `hasta`, que no puede ser
 posterior al mes actual) o de períodos (`periodoDesde` y `periodoHasta`):
 
-- `datosDesde` y `datosHasta` son los días que Afippi tiene sincronizados. Los
-  `totales` suman solo lo que hay. `totales.mesesSinDatos` son meses del rango
+- `datosDesde` y `datosHasta` son los días que Afippi tiene sincronizados.
+  Los `totales` suman solo lo que hay. Dentro de `totales`, el campo
+  `mesesSinDatos` indica los meses del rango
   fuera de lo sincronizado: presentarlos como período no disponible, no como
-  meses en cero. `totales.mesesParciales` son meses sincronizados solo hasta
+  meses en cero. `mesesParciales` indica los meses sincronizados solo hasta
   `datosHasta`, como el mes en curso: aclarar hasta qué día llegan. Con
   bloqueos, lo posterior a `datosHasta` aparece en esas listas. En los
   resúmenes por período son `periodosSinDatos` y `periodosParciales`.
@@ -198,10 +199,9 @@ monotributo:" seguido de una línea por accionable o alerta. Al recibirlo:
   datos que no estén en la lista.
 - Cerrar invitando a escribir para resolverlo. Corto: que se lea entero en el
   celular, sin títulos ni markdown.
-- Mostrar el mensaje y debajo el link
-  `https://wa.me/<número>?text=<mensaje>`, con el número tal cual vino y el
-  mensaje codificado como URL (espacios `%20`, saltos de línea `%0A`, comas
-  `%2C`, `$` `%24`, tildes y ñ en UTF-8). No mandarlo por otro medio.
+- Mostrar el borrador y, debajo, un enlace para abrir el chat de WhatsApp
+  con el número recibido y el texto precargado. Codificar el texto como
+  parámetro de la URL. Dejar que el usuario revise el mensaje y lo envíe.
 
 ## La Agenda: `listar_tareas` y `ver_tarea`
 

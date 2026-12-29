@@ -104,9 +104,9 @@ pedido y `saldoAPagarMinimo` si pidió solo los que pagan más de un importe.
 El mínimo es inclusivo: si pidió "más de" un importe, sacar de la respuesta y
 del total a los que pagan exactamente ese importe.
 
-1. Seguir con `offset` mientras `pagination.total` supere lo recibido.
+1. Seguir con `offset` mientras el campo `total` de `pagination` supere lo recibido.
    `totales` ya suma todas las páginas.
-2. Informar el `totales.saldoAPagar`, aclarando si `presentadasSinSaldoAPagar`
+2. Informar el `saldoAPagar` de `totales`, aclarando si `presentadasSinSaldoAPagar`
    deja afuera alguna, y, por cliente, el `saldoAPagar` con su
    débito y crédito fiscal y la `fechaPresentacion`; si la `secuencia` es mayor
    que 0, que es una rectificativa.
@@ -144,7 +144,7 @@ Con el `resumir_*` del servicio: `resumir_mis_comprobantes`,
    `saldoDeudorMinimo` en la CCMA) si pidió solo los que deben más de un
    importe. `incluirMeses: true` solo si pidió la evolución mes a mes, con un
    `limit` más chico.
-2. Seguir con `offset` mientras `pagination.total` supere lo recibido.
+2. Seguir con `offset` mientras el campo `total` de `pagination` supere lo recibido.
 3. Presentar por cliente, con la fecha de `syncedAt`:
    - Facturación: lo emitido y lo recibido (`neto`, `iva`, `bruto`) y el
      `ivaSaldoTecnico`, aclarando que es una estimación desde comprobantes y no

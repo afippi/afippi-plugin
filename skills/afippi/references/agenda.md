@@ -33,7 +33,7 @@ el calendario.
   `etiqueta` van por nombre. Si el nombre no existe, la respuesta lista los que
   hay.
 - `situaciones` cuenta vencidas, pendientes y completadas de toda la selección, no
-  solo de la página. Seguir con `offset` mientras `pagination.total` supere lo
+  solo de la página. Seguir con `offset` mientras el campo `total` de `pagination` supere lo
   recibido.
 - `cuits` cuenta los CUITs de cada Tarea por estado. Para verlos uno por uno,
   `ver_tarea`.

@@ -1,7 +1,7 @@
 {
   "name": "afippi",
   "displayName": "Afippi",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.afippi.com/guias/asistentes/claude",
   "supportUrl": "https://docs.afippi.com/guias/asistentes",

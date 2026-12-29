@@ -59,17 +59,22 @@ exitosa), `errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde` y
 con `incluirMeses`, `meses`. Todos los importes en pesos, con las notas de
 crédito restadas.
 
-- `totales.emitidos` y `totales.recibidos`: `cantidad` (notas de crédito
+Dentro de `totales` se informan estos campos.
+
+- `emitidos` y `recibidos`: `cantidad` (notas de crédito
   incluidas), `cantidadNotasCredito`, `enMonedaExtranjera` (cuántos
   comprobantes se convirtieron con su tipo de cambio), `netoGravado`,
   `netoNoGravado`, `exento`, `neto` (la suma de esos tres), `otrosTributos`,
   `iva` y `bruto` (el total como lo informa el servicio; en facturas C, lo único
   informado).
-- `totales.ivaDebito` (IVA de los emitidos), `totales.ivaCredito` (IVA
-  discriminado en los recibidos) y `totales.ivaSaldoTecnico` (débito menos
+- `ivaDebito` (IVA de los emitidos), `ivaCredito` (IVA
+  discriminado en los recibidos) y `ivaSaldoTecnico` (débito menos
   crédito), sumados solo de los meses con datos.
-- `totales.mesesSinDatos` (meses del rango fuera de `datosDesde`–`datosHasta`)
-  y `totales.mesesParciales` (meses sincronizados solo hasta `datosHasta`).
+- `mesesSinDatos` (meses del rango fuera de `datosDesde`–`datosHasta`)
+  y `mesesParciales` (meses sincronizados solo hasta `datosHasta`).
+
+Si se pidió el detalle mensual, leer `meses` por separado.
+
 - Cada mes de `meses`: `mes` (AAAA-MM, por fecha de emisión), `estado`
   (`completo`, `parcial` o `sinDatos`), `emitidos` y `recibidos` con `neto`,
   `iva`, `otrosTributos` y `bruto`, e `ivaSaldoTecnico`. Trae todos los meses
@@ -253,7 +258,7 @@ sincronizado), `totales` y `periodos`.
   bancarias y las SIRTAC sin jurisdicción: presentarla como "sin jurisdicción",
   no como una provincia.
 - `noAdheridos` son los CUITs elegidos que no figuran adheridos a Convenio
-  Multilateral: no se resumen ni cuentan en `pagination.total`. No son CUITs
+  Multilateral: no se resumen ni cuentan en el campo `total` de `pagination`. No son CUITs
   sin datos: decir que no están en Convenio Multilateral.
 
 ## CCMA
