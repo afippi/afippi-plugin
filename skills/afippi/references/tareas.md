@@ -1,6 +1,9 @@
 # Tareas frecuentes
 
-Cada tarea dice qué consultar y cómo presentarlo.
+Cada tarea dice qué consultar y cómo presentarlo. Antes, buscar al cliente con
+`listar_clientes`, por nombre o por CUIT, y usar su `id` en todas las consultas. Si
+son varios, juntos en `cuits` o en `nombres`. Si es toda la cartera o un grupo, no
+buscar a nadie: el `resumir_*` los toma solo.
 
 ## Estado de deuda de un cliente
 
@@ -17,9 +20,13 @@ Cada tarea dice qué consultar y cómo presentarlo.
    impagas y la próxima fecha de vencimiento. Un plan con cuotas rechazadas está
    en riesgo de caducar: decirlo.
 
-Para varios clientes, `resumir_mis_facilidades` dice qué planes tienen Cuotas
-Impagas, débitos rechazados o caducaron hace poco; con `soloConCuotasImpagas:
-true` si el usuario pide solo los atrasados.
+Para varios clientes o toda la cartera, `resumir_sct` ordena por deuda vencida y
+alcanza si el usuario pregunta solo por ella. Para la deuda completa, sumar
+`resumir_ccma`, el saldo de monotributistas y autónomos, que no es deuda vencida
+del SCT, y `resumir_mis_facilidades`, que dice qué planes tienen Cuotas Impagas, débitos rechazados o caducaron hace poco; con `soloConCuotasImpagas:
+true` si el usuario pide solo los atrasados. `totales` de `resumir_sct` y de
+`resumir_ccma` ya suma a todos los clientes elegidos: para un total no hace falta
+recorrer las páginas.
 
 Presentar un total por servicio, no un único total sumado: una deuda del SCT
 puede estar incluida en un plan de Mis Facilidades. Indicar la fecha de cada
@@ -52,17 +59,19 @@ mes previo.
 3. Para leer una, `consultar_dfe_contenido` con su `id`, solo si
    `contentAvailable` es verdadero. Abrirla la marca como leída en Afippi.
 
-Para varios clientes, `resumir_dfe` dice cuántas Notificaciones y Mensajes
-sin ver tiene cada uno; con `soloConNotificacionesSinVer: true` si el usuario
-pide solo los que tienen Notificaciones pendientes. Después, `consultar_dfe`
-con los CUITs que el usuario quiera ver en detalle. Informar cuántos se
-revisaron y cuáles no se pudieron leer.
+Para varios clientes o toda la cartera, `listar_comunicaciones_dfe` trae las de
+todos juntas, de la más nueva a la más vieja, con su cliente: `desde` y `hasta`
+para las recibidas en unos días, `soloSinVer: true` para las que nadie vio,
+`asunto` para buscar por palabras del asunto ("intimación", "fiscalización") y
+`tipo` para solo notificaciones o solo mensajes. No llamar a `consultar_dfe` de
+cada cliente. `resumir_dfe` dice cuántas sin ver tiene cada uno. Informar los
+`clientesSinDatos`: de ellos no se sabe qué recibieron.
 
 ## Control de facturación de un monotributista
 
-Si está guardado, `analizar_monotributo` con su `cuit` responde todo esto junto:
+`analizar_monotributo` con su `clienteId` responde todo esto junto:
 lo facturado, el margen de su categoría, la categoría proyectada y la deuda en
-la CCMA. Si no está guardado:
+la CCMA. Si vuelve en `sinDatos`, ver servicio por servicio qué falta:
 
 1. `consultar_sistema_registral`: categoría vigente (`monotributoCategory`).
 2. `consultar_mis_comprobantes` de los últimos 12 meses, en llamadas de hasta 3
@@ -76,21 +85,38 @@ la CCMA. Si no está guardado:
 Informar el acumulado, la categoría actual, cuánto falta para el tope y, si lo
 supera, que corresponde recategorización o que hay riesgo de exclusión.
 
+## Qué falta presentar y qué vence
+
+1. IVA de un período: `resumir_iva` con `declaracionSinPresentar: "ddjj"` o
+   `"libroIva"`. Para los dos, sin ese parámetro: `cuitsPorEstado` y `cuitsPorEstadoLibroIva`
+   cuentan toda la selección.
+2. Cualquier otra declaración jurada vencida: `resumir_sct` con
+   `soloConFaltasDePresentacion: true`. Dentro de `faltasDePresentacion`, `porImpuesto`
+   dice impuesto y períodos; no hace falta `consultar_sct` de cada uno.
+3. Lo que vence de acá a un día: `resumir_sct` con `vencenHasta`. Lo que el estudio
+   anotó en la Agenda, `listar_tareas`.
+
+En los tres, los clientes sin dato vuelven igual: nombrarlos aparte, no como que
+les falta presentar ni como que están al día.
+
 ## Conciliación de cobros y pagos de un cliente
 
-1. Para cada movimiento del extracto, identificar la contraparte y buscar su
-   CUIT (en el extracto, en la descripción o preguntándole al usuario).
-2. `consultar_mis_comprobantes` con `cuitContraparte`: los recibidos para un
+1. Para cada movimiento del extracto, identificar la contraparte por su CUIT o, si no
+   está, por su nombre o razón social (en el extracto, en la descripción o
+   preguntándole al usuario).
+2. `consultar_mis_comprobantes` con `contraparte`: los recibidos para un
    pago a un proveedor y los emitidos para un cobro de un cliente. Con
-   `cuitContraparte` el rango llega a 12 meses: buscar desde unos meses antes
+   `contraparte` el rango llega a 12 meses: buscar desde unos meses antes
    del movimiento, porque se suele cobrar o pagar una factura de un mes
-   anterior.
+   anterior. Por nombre, si no aparece, probar con la palabra más distintiva; si
+   aparecen varias parecidas, preguntar cuál es. Las que no tienen denominación
+   solo salen por CUIT o sin `contraparte`, en rangos de hasta 3 meses.
 3. Comparar el importe del movimiento con `impTotalPesos`, no con `impTotal`,
    que está en la moneda del comprobante. Si la factura está en otra moneda, el
    tipo de cambio del día del cobro o pago puede no coincidir con `tipoCambio`:
    decir la diferencia.
 4. Si el cobro llega con menos que el total, `consultar_mis_retenciones` con
-   `cuitContraparte` igual al CUIT del cliente: las retenciones que practicó
+   el CUIT o el nombre de quien pagó en `contraparte`: las retenciones que practicó
    explican la diferencia.
 
 Presentar cada movimiento con el comprobante que lo concilia o como pendiente,
@@ -99,7 +125,7 @@ y no repetir una consulta que ya se hizo con los mismos parámetros.
 ## IVA a pagar de una cartera de clientes
 
 "¿Cuánto IVA pagan mis clientes este mes?": `resumir_iva`, sin `periodo` (toma
-el mes anterior, que es el que vence este mes), con los `cuits` o filtros del
+el mes anterior, que es el que vence este mes), con los `clienteIds` o filtros del
 pedido y `saldoAPagarMinimo` si pidió solo los que pagan más de un importe.
 El mínimo es inclusivo: si pidió "más de" un importe, sacar de la respuesta y
 del total a los que pagan exactamente ese importe.
@@ -114,7 +140,7 @@ del total a los que pagan exactamente ese importe.
    `sinDatos` con su motivo, y no presentar a los `noCorresponde` como
    deudores: no liquidan IVA.
 4. Para cruzar la DDJJ de un cliente con sus comprobantes, `consultar_libro_iva`
-   de ese CUIT y período.
+   de ese cliente y período.
 
 ## Deducciones de ingresos brutos de Convenio Multilateral
 
@@ -123,6 +149,9 @@ deducciones tienen mis clientes de Convenio Multilateral este mes?":
 `consultar_deducciones_convenio_multilateral` para un cliente, con el detalle
 de cada deducción, o `resumir_deducciones_convenio_multilateral` para varios,
 con los períodos del pedido.
+
+"¿A quiénes les retuvo un banco?": `contraparte` en `resumir_deducciones_convenio_multilateral`;
+"¿quién más les retiene?": `principalesAgentes`.
 
 1. Presentar el total de cada período por jurisdicción, separando retenciones
    de percepciones y nombrando el régimen. La jurisdicción `null` agrupa las
@@ -138,13 +167,22 @@ con los períodos del pedido.
 Con el `resumir_*` del servicio: `resumir_mis_comprobantes`,
 `resumir_mis_retenciones`, `resumir_sct` o `resumir_ccma`.
 
-1. Llamarlo con los `cuits` que nombró el usuario o los filtros que lo describen
+1. Llamarlo con los `clienteIds` de los que nombró el usuario o los filtros que lo describen
    (una etiqueta, los monotributistas), y lo que acote el pedido: el rango de
    meses, `impuestos` si pidió solo algunos, `deudaVencidaMinima` (o
    `saldoDeudorMinimo` en la CCMA) si pidió solo los que deben más de un
-   importe. `incluirMeses: true` solo si pidió la evolución mes a mes, con un
+   importe, y `conSaldo` en la CCMA si pidió solo los que tienen saldo deudor o a
+   favor. `incluirMeses: true` solo si pidió la evolución mes a mes, con un
    `limit` más chico.
-2. Seguir con `offset` mientras el campo `total` de `pagination` supere lo recibido.
+   - Un total de la cartera, sin el detalle por cliente: `soloTotales: true` en
+     `resumir_mis_comprobantes`, `totales` en `resumir_sct`, `resumir_ccma` y
+     `resumir_iva`. Alcanza con una llamada.
+   - Un ranking: `ordenarPor` en `resumir_mis_comprobantes`; en las de deuda ya
+     vienen de mayor a menor. Alcanza con el `limit` del ranking.
+   - Una contraparte o un agente: `contraparte`, que devuelve solo a los que
+     operaron con ella. Pueden ser más de una página.
+2. Seguir con `offset` mientras el campo `total` de `pagination` supere lo recibido,
+   salvo que alcance con un total o con los primeros de un ranking. Con más de 50 clientes, mandar `limit: 100`.
 3. Presentar por cliente, con la fecha de `syncedAt`:
    - Facturación: lo emitido y lo recibido (`neto`, `iva`, `bruto`) y el
      `ivaSaldoTecnico`, aclarando que es una estimación desde comprobantes y no

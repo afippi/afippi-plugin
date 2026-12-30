@@ -14,22 +14,24 @@ Conectá Afippi con tu cuenta y preguntá por un cliente o por un CUIT:
 
 - «¿Qué deuda tiene García?»
 - «Mostrame las notificaciones del DFE que no leí.»
-- «Armá la posición de IVA de octubre de este CUIT.»
+- «¿Qué deuda tiene el cliente con CUIT 20-12345678-6?»
+- «Armá la posición de IVA de octubre de Pérez SRL.»
 
-El conector responde con lo que Afippi sincroniza todos los días para los CUITs
+Podés nombrar al cliente por su nombre o por su CUIT. El asistente lo busca en
+tu cuenta. Para agregar, editar o eliminar un cliente, entrá a
+[Afippi](https://app.afippi.com): el conector no lo hace.
+
+El conector responde con lo que Afippi sincroniza todos los días para los clientes
 guardados en tu cuenta. Las consultas no ejecutan sincronizaciones.
 
 Necesitás una cuenta de Afippi con la suscripción activa o en período de prueba.
 
 ## Qué puede hacer además de consultar
 
-Tres herramientas cambian datos o envían información.
+Dos herramientas cambian datos o envían información.
 
 - `consultar_dfe_contenido` marca la comunicación como leída en Afippi al
   abrirla. Consultar la lista de comunicaciones no las marca como leídas.
-- `eliminar_cuit` borra un cliente de tu cuenta de Afippi con todo lo que
-  Afippi guarda de él. No se puede deshacer. El asistente la usa solo si se lo
-  pedís, y antes te pide que confirmes.
 - `submit_feedback` le envía al equipo de Afippi un comentario corto cuando una
   herramienta falla o falta, sin datos de tus clientes.
 
@@ -41,7 +43,7 @@ a tus clientes. Afippi no presenta declaraciones, no paga ni cambia accesos.
 
 - Las consultas viajan a `mcp.afippi.com` con tu autorización de Afippi (OAuth).
 - Afippi registra los pedidos y las respuestas con su proveedor de analítica
-  (PostHog). No recibe la conversación completa ni le entrega tus credenciales
+  (PostHog), con los CUIT que incluyan. Afippi no recibe la conversación completa ni le entrega tus credenciales
   fiscales al asistente.
 - [Política de privacidad](https://afippi.com/privacidad) y
   [términos](https://afippi.com/terminos).

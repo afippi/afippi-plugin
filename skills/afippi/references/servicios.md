@@ -4,6 +4,9 @@ Lo que trae `data` en cada `consultar_*` y en cada `resumir_*`. Los nombres de l
 devuelve la herramienta. Las fechas vienen en formato ISO 8601 y los importes
 como números.
 
+Los clientes vienen con su `id`, `cuit` (sin guiones), `nombre`, `tipo`, `email` y `telefono`. Si la denominación de una contraparte o de un
+agente viene en `null`, identificarlo por su CUIT o su número de documento.
+
 ## Contenido
 
 - [Mis Comprobantes](#mis-comprobantes)
@@ -23,9 +26,12 @@ como números.
 ## Mis Comprobantes
 
 `consultar_mis_comprobantes` → `{ recibidos, emitidos }`. El rango filtra por
-fecha de emisión y no puede superar 3 meses. Con `cuitContraparte`, solo los
+fecha de emisión y no puede superar 3 meses. Con `contraparte`, solo los
 recibidos de ese emisor y los emitidos a ese receptor, en un rango de hasta 12
-meses.
+meses. Si se sabe el CUIT, mandarlo completo: trae solo a esa contraparte. Si no, el
+nombre: cada palabra tiene que aparecer en la denominación, sin importar mayúsculas
+ni acentos. Por nombre puede traer más de una con nombres parecidos, y el CUIT de
+cada comprobante dice cuál es, y no trae los que no tienen denominación.
 
 Campos de cada comprobante:
 
@@ -53,11 +59,29 @@ Lo que Afippi no guarda:
 - Las notas de crédito figuran con importe positivo: el signo lo da `tipo`.
 
 `resumir_mis_comprobantes` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una entrada de
-`data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt` (última lectura
+`data` por cliente con sus datos (`id`, `cuit`, `nombre`…), `syncedAt` (última lectura
 exitosa), `errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde` y
 `datosHasta` (AAAA-MM-DD, los días que Afippi tiene sincronizados), `totales` y,
 con `incluirMeses`, `meses`. Todos los importes en pesos, con las notas de
 crédito restadas.
+
+- `ordenarPor`: `ventas` o `compras` ordena por el `bruto` de los emitidos o los
+  recibidos del rango, de mayor a menor, con los clientes sin dato al final.
+- `soloTotales`: `data` viene vacío y `totalesSeleccion` trae la suma de todos los
+  clientes elegidos: `syncedAt` (la actualización más antigua entre los que tienen
+  datos), `clientesConDatos`, `clientesSinDatos`, `emitidos`,
+  `recibidos` y `meses`, donde `clientesSinDatos` y `clientesParciales` dicen
+  cuántos no suman o suman solo una parte de ese mes: no comparar un mes parcial con
+  uno completo sin aclararlo.
+- `principalesContrapartes` agrega `contrapartes` a cada cliente: en `emitidos`, a
+  quién le vendió; en `recibidos`, a quién le compró. Cada lado trae la `cantidad`
+  total y las `principales` por `bruto`, con `nombre`, `nroDoc` (su CUIT u otro
+  documento), `cantidadComprobantes`,
+  `neto` y `bruto`.
+- `contraparte` deja solo los clientes que operaron con ella en el rango, y todos los
+  importes son solo de esos comprobantes. Vuelven también los clientes sin dato y
+  los que no tienen datos de algún mes del rango (`mesesSinDatos`): de ellos no se
+  sabe si operaron con ella.
 
 Dentro de `totales` se informan estos campos.
 
@@ -91,7 +115,7 @@ Si se pidió el detalle mensual, leer `meses` por separado.
 - `ivaSaldoTecnico` no es el crédito fiscal computable ni el saldo de la DDJJ,
   que arrastra saldos de períodos anteriores: presentarlo como una estimación
   desde comprobantes. Para el saldo declarado, `consultar_ddjj_iva` de cada
-  CUIT. En un monotributista no tiene sentido: no presentarlo.
+  cliente. En un monotributista no tiene sentido: no presentarlo.
 
 ## Libro IVA Digital
 
@@ -136,18 +160,18 @@ El resto son casilleros del formulario con su número en el nombre
 de `secuencia` más alta.
 
 `resumir_iva` → `{ periodo, totales, data, noGuardados, excluidosPorFiltro,
-pagination }`: la DDJJ de IVA de un período para varios CUITs. Sin `periodo`,
+pagination }`: la DDJJ de IVA de un período para varios clientes. Sin `periodo`,
 es el mes anterior al actual, el que se presenta y se paga este mes. Solo
 acepta los 23 períodos cerrados más recientes, que es lo que Afippi
 sincroniza.
 
-- `totales`: `saldoAPagar`, la suma de los CUITs que la presentaron, y
-  `cuitsPorEstado`. Abarca todos los CUITs elegidos, no solo la página. Los
+- `totales`: `saldoAPagar`, la suma de los clientes que la presentaron, y
+  `cuitsPorEstado`. Abarca todos los clientes elegidos, no solo la página. Los
   saldos a favor no se restan: no presentar `saldoAPagar` como un neto.
   `presentadasSinSaldoAPagar` cuenta las presentadas cuyo saldo no se sabe
   (una F. 2002, que no trae la determinación, o un casillero sin
   informar): el total no las incluye, decirlo.
-- Cada entrada de `data` trae los datos del CUIT, `estado`, `syncedAt`,
+- Cada entrada de `data` trae los datos del cliente, `estado`, `syncedAt`,
   `errorSincronizacion`, `bloqueosSincronizacion` y `ddjj`, la presentación de
   `secuencia` más alta del período en cualquier formulario: `secuencia` (0 es
   la original), `formulario`, `fechaPresentacion`, `debitoFiscal`, `creditoFiscal`,
@@ -165,13 +189,20 @@ sincroniza.
   `saldoAPagarMinimo`, que incluye el importe exacto, los que pagan menos, los
   `sinPresentar` y los `noCorresponde` pasan a `excluidosPorFiltro`; los
   `sinDatos` y las presentadas sin saldo vuelven siempre.
+- `libroIva`: el Libro IVA Digital del mismo período, con su propio `estado` (los
+  mismos valores), `fechaPresentacion`, `secuencia` y `syncedAt`. Un cliente puede
+  tener presentado uno y no el otro. `cuitsPorEstadoLibroIva` de `totales` cuenta a
+  todos los elegidos.
+- El parámetro `declaracionSinPresentar`, con `ddjj` o `libroIva`, deja a los que no presentaron esa declaración y
+  a los `sinDatos`. `totales` cuenta entonces solo a esos.
 - No trae los comprobantes del Libro IVA: para cruzar la DDJJ con ellos,
-  `consultar_libro_iva` de a un CUIT.
+  `consultar_libro_iva` de a un cliente.
 
 ## Mis Retenciones
 
 `consultar_mis_retenciones` → `{ retencionesPercepciones }`. El rango filtra por
-fecha de la retención; con `cuitContraparte`, solo las de ese agente. Cada una:
+fecha de la retención; con `contraparte`, solo las de ese agente
+(por nombre o por CUIT, como en Mis Comprobantes). Cada una:
 
 - `cuitAgente`, `denominacionAgente` (quien retuvo o percibió).
 - `tipoImpuesto` (impositivas, seguridad social o aduaneras), `codigoImpuesto`,
@@ -181,7 +212,7 @@ fecha de la retención; con `cuitContraparte`, solo las de ese agente. Cada una:
   `numeroComprobante`, `fechaComprobante`, `importeComprobante`, `importeBase`.
 
 `resumir_mis_retenciones` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una entrada de
-`data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`data` por cliente con sus datos (`id`, `cuit`, `nombre`…), `syncedAt`,
 `errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde` y `datosHasta`
 (AAAA-MM-DD, lo sincronizado), `totales` y, con `incluirMeses`, `meses`.
 
@@ -195,11 +226,18 @@ fecha de la retención; con `cuitContraparte`, solo las de ese agente. Cada una:
   `codigoImpuesto` e `impuesto`, su nombre (el código solo no alcanza: 217 es
   impositivo y aduanero), `tipoOperacion` (`retencion` o `percepcion`),
   `importe` y `cantidadComprobantes`.
+- `principalesAgentes` agrega `agentes` a cada cliente: `cantidad`, cuántos hay en
+  total, y `principales`, los de mayor importe (`nombre`, `cuitAgente`, `tipoOperacion`,
+  `importe` y `cantidadComprobantes`). Un agente que retuvo y percibió cuenta una
+  vez, se ordena por la suma y viene en dos renglones seguidos.
+- Con `contraparte`, solo los clientes a los que les retuvo o percibió ese agente (y
+  los que no tienen dato, del todo o de algún mes del rango), con todos los importes
+  solo de él y sus `agentes`.
 
 ## Convenio Multilateral
 
 Las retenciones y percepciones de ingresos brutos de Convenio Multilateral que le
-practicaron al CUIT (sus deducciones), por período. Son cuatro regímenes:
+practicaron al cliente (sus deducciones), por período. Son cuatro regímenes:
 
 - Retenciones bancarias (SIRCREB y SIRCUPA): las de bancos y billeteras sobre
   una cuenta. No se informan por jurisdicción.
@@ -210,7 +248,7 @@ practicaron al CUIT (sus deducciones), por período. Son cuatro regímenes:
 
 Afippi lee las deducciones desde enero del año anterior a su primera
 sincronización, y los períodos recientes se actualizan todos los días: un agente
-que informa tarde agrega deducciones a un período ya cerrado. Un CUIT que no
+que informa tarde agrega deducciones a un período ya cerrado. Un cliente que no
 figura adherido a Convenio Multilateral no tiene deducciones.
 
 `consultar_deducciones_convenio_multilateral` → `{ retencionesBancarias,
@@ -240,8 +278,8 @@ Un importe negativo es una devolución o anulación del agente.
 
 `resumir_deducciones_convenio_multilateral` → `{ data, noGuardados,
 excluidosPorFiltro, noAdheridos, pagination }`, entre `periodoDesde` y
-`periodoHasta` (AAAAMM, hasta el mes actual). Una entrada de `data` por CUIT con
-sus datos (`cuit`, `nombre`…), `syncedAt`, `errorSincronizacion`,
+`periodoHasta` (AAAAMM, hasta el mes actual). Una entrada de `data` por cliente con
+sus datos (`id`, `cuit`, `nombre`…), `syncedAt`, `errorSincronizacion`,
 `bloqueosSincronizacion`, `datosDesde` y `datosHasta` (AAAA-MM-DD, lo
 sincronizado), `totales` y `periodos`.
 
@@ -257,8 +295,14 @@ sincronizado), `totales` y `periodos`.
   `importe` y `cantidad`. La jurisdicción `null` junta las retenciones
   bancarias y las SIRTAC sin jurisdicción: presentarla como "sin jurisdicción",
   no como una provincia.
-- `noAdheridos` son los CUITs elegidos que no figuran adheridos a Convenio
-  Multilateral: no se resumen ni cuentan en el campo `total` de `pagination`. No son CUITs
+- `principalesAgentes` agrega `agentes`, los agentes o bancos que más le retuvieron o
+  percibieron a cada cliente: `cantidad` y `principales` (`nombre`, `cuitAgente`, `regimen`, `tipo`,
+  `importe` y `cantidad`), con un renglón por régimen y tipo, los de un mismo agente
+  seguidos. Con `contraparte`, solo los clientes a los que les retuvo o percibió ese
+  agente o banco (y los que no tienen dato, del todo o de algún período del rango),
+  con todos los importes solo de él. SIRPEI no informa agente: queda afuera de las dos.
+- `noAdheridos` son los clientes elegidos que no figuran adheridos a Convenio
+  Multilateral: no se resumen ni cuentan en el campo `total` de `pagination`. No son clientes
   sin datos: decir que no están en Convenio Multilateral.
 
 ## CCMA
@@ -275,13 +319,15 @@ monotributistas y autónomos; Afippi solo la sincroniza para personas físicas.
   `impuesto`, `concepto`, `subconcepto`, `descripcion`, `fechaMovimiento`,
   `debe`, `haber`, `saldo`.
 
-`resumir_ccma` → `{ data, noGuardados, invalidos, excluidosPorFiltro, pagination }`, una
-entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`resumir_ccma` → `{ totales, data, noGuardados, invalidos, excluidosPorFiltro, pagination }`, una
+entrada de `data` por cliente con sus datos (`id`, `cuit`, `nombre`…), `syncedAt`,
 `errorSincronizacion`, `bloqueosSincronizacion` y `cuenta`, a la fecha de
 `syncedAt` (`null` si nunca se sincronizó o si la última sincronización falló).
-Solo entran personas físicas: una persona jurídica pedida en `cuits` vuelve en
+Solo entran personas físicas: una persona jurídica pedida en `clienteIds` vuelve en
 `invalidos`, porque no tiene CCMA.
 
+- `totales`: `saldoDeudor`, `saldoAcreedor`, `clientesConSaldoDeudor` y
+  `clientesSinDatos` de todos los clientes elegidos, no solo de la página.
 - `saldoDeudor` y `saldoAcreedor`, como los informa el servicio, con su apertura en
   `deudor` y `acreedor`: `obligacionMensual` y `accesorios`. Es la deuda de la
   cuenta: no reconstruirla sumando movimientos.
@@ -290,12 +336,15 @@ Solo entran personas físicas: una persona jurídica pedida en `cuits` vuelve en
 - `ultimoPeriodoDevengado`: `periodo` (AAAA-MM) y `vencimiento` de la última
   obligación mensual. Casi siempre es el mes en curso y no venció: no
   presentarlo como deuda.
-- Si el texto dice que Afippi no tiene los movimientos de un CUIT, su
+- Si el texto dice que Afippi no tiene los movimientos de un cliente, su
   `ultimoPago` y `ultimoPeriodoDevengado` vienen en `null` porque no se saben:
   decirlo así, no "sin pagos". Para esos datos, `consultar_ccma`.
-- `data` viene ordenado por `saldoDeudor`, de mayor a menor, con los CUITs sin
+- `data` viene ordenado por `saldoDeudor`, de mayor a menor, con los clientes sin
   dato al final. Con `saldoDeudorMinimo`, los que deben menos pasan a
-  `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+  `excluidosPorFiltro` y los clientes sin dato vuelven siempre.
+- Con `conSaldo` (`deudor`, `acreedor` o `cualquiera`) quedan solo los que tienen
+  ese saldo mayor a 0, y los clientes sin dato: contarlos aparte, con
+  `clientesSinDatos`. Un cliente puede tener saldo deudor y acreedor a la vez.
 - El detalle por período o por impuesto no está en el resumen: es de
   `consultar_ccma`.
 
@@ -312,25 +361,33 @@ Solo entran personas físicas: una persona jurídica pedida en `cuits` vuelve en
 - `faltasDePresentacion`: declaraciones juradas vencidas que no se presentaron,
   con `impuesto`, `periodo` y `vencimiento`.
 
-`resumir_sct` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una
-entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+`resumir_sct` → `{ totales, data, noGuardados, excluidosPorFiltro, pagination }`, una
+entrada de `data` por cliente con sus datos (`id`, `cuit`, `nombre`…), `syncedAt`,
 `errorSincronizacion`, `bloqueosSincronizacion` y, a la fecha de `syncedAt`
 (`null` si nunca se sincronizó o si la última sincronización falló):
 
+- `totales`: los importes de `deuda` sumados y `clientesConDeudaVencida`,
+  `clientesConFaltasDePresentacion`, `clientesAlDia` (sin una cosa ni la otra) y
+  `clientesSinDatos`, de todos los clientes elegidos, no solo de la página.
 - `deuda`: `deudaVencida` (capital vencido más intereses), `capitalVencido`,
   `interesesResarcitorios`, `interesesPunitorios`, `capitalNoVencido` (incluye
   las deudas sin vencimiento), `total` (deuda vencida más capital no vencido),
   `cantidad`, `vencimientoMasAntiguo` y `porImpuesto`: `impuesto`,
   `deudaVencida`, `capitalNoVencido` y `cantidad`, de mayor a menor deuda
   vencida.
-- `faltasDePresentacion`: `{ cantidad }`.
+- `faltasDePresentacion`: `cantidad` y `porImpuesto`, los `periodos` sin presentar de
+  cada `impuesto`. No hace falta `consultar_sct` para saber cuáles son.
+- `vencimientos`, solo con `vencenHasta`: todo lo que vence desde hoy hasta ese día,
+  con los campos de `proximoVencimiento`. Es lo que se informaba a `syncedAt`: no
+  dice si después se pagó o se presentó.
 - `proximoVencimiento`: el primero desde el día de `syncedAt`, con `impuesto`,
   `concepto`, `periodo`, `vencimiento` y `detalle` (pago, presentación o
   ambos); `null` si no había ninguno. Si un `vencimiento` ya pasó respecto de
   hoy, decirlo: esa deuda puede estar vencida o pagada desde entonces.
-- `data` viene ordenado por `deudaVencida`, de mayor a menor, con los CUITs sin
-  dato al final. Con `deudaVencidaMinima`, los que deben menos pasan a
-  `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+- `data` viene ordenado por `deudaVencida`, de mayor a menor, con los clientes sin
+  dato al final. Con `deudaVencidaMinima`, `soloConFaltasDePresentacion` o
+  `vencenHasta`, los que no cumplen pasan a `excluidosPorFiltro` y los clientes sin
+  dato vuelven siempre.
 
 ## Mis Facilidades
 
@@ -348,20 +405,21 @@ entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
   - `obligaciones`: lo que el plan regulariza: `impuesto`, `concepto`,
     `subconcepto`, `anio`, `mes`, `montoObligacion`, `totalPagosImputados`,
     `saldoACancelar`.
-- `planesNoListados`: números pedidos que no figuran para ese CUIT.
+- `planesNoListados`: números pedidos que no figuran para ese cliente.
 
 Una cuota puede tener más de un vencimiento: mirar el `resultado` de cada uno
 para saber si se debitó.
 
 `resumir_mis_facilidades` → `{ data, noGuardados, excluidosPorFiltro, pagination }`,
-una entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+una entrada de `data` por cliente con sus datos (`id`, `cuit`, `nombre`…), `syncedAt`,
 `errorSincronizacion`, `bloqueosSincronizacion` y `planes`, a la fecha de
 `syncedAt` (`null` si nunca se sincronizó o si la última sincronización falló;
 `[]` si no tiene planes vigentes ni caducos recientes):
 
 - Cada Plan con `situacion` `Vigente`: `numero`, `tipo`, `cuotas` (`pagadas`
-  sobre `total`, con el pago a cuenta o pago contado), `cuotasImpagas` (`cantidad` y
-  `masAntigua`: `numero` y `vencimiento`), `cuotasConDebitoRechazado`
+  sobre `total`, con el pago a cuenta o pago contado), `cuotasImpagas` (`cantidad`,
+  `total`, sin el interés resarcitorio, y `detalle`: `numero`, `vencimiento` y
+  `total` de cada una), `cuotasConDebitoRechazado`
   (`cantidad` de cuotas todavía sin estado con un débito rechazado, que se sigue
   reintentando, y `ultimoMotivo`) y `proximaCuota` (`numero`, `vencimiento` y
   `total`, que no incluye el interés resarcitorio de los reintentos).
@@ -376,11 +434,12 @@ una entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
 - No trae saldo pendiente del plan ni consolidado, y ninguna herramienta da ese
   saldo: no calcularlo sumando cuotas ni presentar el consolidado o el
   `saldoACancelar` de una obligación como lo que se debe del plan.
-- `data` viene ordenado: primero los CUITs con Cuotas Impagas, después los que
+- `data` viene ordenado: primero los clientes con Cuotas Impagas, después los que
   tienen un Plan caduco reciente, después los que tienen débitos rechazados,
-  después los que están al día y al final los CUITs sin dato. Con
+  después los que están al día y al final los clientes sin dato. Con
   `soloConCuotasImpagas`, los que no tienen Cuotas Impagas pasan a
-  `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
+  `excluidosPorFiltro` y los clientes sin dato vuelven siempre. `soloConPlanes`
+  hace lo mismo con los que no tienen un Plan vigente ni uno caduco reciente.
 
 ## Sistema Registral
 
@@ -408,7 +467,7 @@ organismo),
 - `publishedAt` viene en `null`.
 
 `resumir_dfe` → `{ data, noGuardados, excluidosPorFiltro, pagination }`, una
-entrada de `data` por CUIT con sus datos (`cuit`, `nombre`…), `syncedAt`,
+entrada de `data` por cliente con sus datos (`id`, `cuit`, `nombre`…), `syncedAt`,
 `errorSincronizacion`, `bloqueosSincronizacion`, `datosDesde`, `datosHasta` y
 `comunicaciones` (`null` si nunca se sincronizó o si la última sincronización
 falló):
@@ -427,11 +486,29 @@ falló):
   Con `datosDesde: null` y `syncedAt` presente, Afippi no sabe desde cuándo
   sincroniza.
 - `data` viene ordenado por Notificaciones sin ver, después por Mensajes sin
-  ver y después por la Notificación sin ver más antigua, con los CUITs sin dato
+  ver y después por la Notificación sin ver más antigua, con los clientes sin dato
   al final. Con `soloConNotificacionesSinVer`, los que no tienen Notificaciones
-  sin ver pasan a `excluidosPorFiltro` y los CUITs sin dato vuelven siempre.
-- Para ver las comunicaciones de un CUIT, `consultar_dfe`: no marca nada como
-  visto. Solo `consultar_dfe_contenido` lo hace.
+  sin ver pasan a `excluidosPorFiltro` y los clientes sin dato vuelven siempre.
+- Para ver las comunicaciones de varios clientes, `listar_comunicaciones_dfe`; las de
+  uno, `consultar_dfe`. Ninguna marca nada como visto: solo
+  `consultar_dfe_contenido` lo hace.
+
+`listar_comunicaciones_dfe` → `{ comunicaciones, clientes, syncedAt,
+clientesSinDatos, noGuardados, pagination }`: las comunicaciones de todos los clientes elegidos, de
+la más nueva a la más vieja.
+
+- Cada una trae su `cliente` (`id`, `cuit` y `nombre`), `id`, `asunto`, `organismo`, `tipo`
+  (`notificacion` o `mensaje`), `recibida`, `notificada`, `vista` (lo mismo que
+  `seen`) y `contenidoDisponible`. Para abrirla, `consultar_dfe_contenido` con ese
+  `id` y el `id` del cliente en `clienteId`.
+- `desde` y `hasta` filtran por la fecha de recepción. `asunto` busca palabras en el
+  asunto, no en el contenido.
+- `clientes` cuenta los clientes con comunicaciones que cumplen el filtro, y
+  `pagination` cuenta comunicaciones, no clientes.
+- `syncedAt` es la actualización más antigua entre los clientes elegidos: de todos se
+  sabe lo recibido hasta esa fecha.
+- `clientesSinDatos` son los clientes cuyo DFE no se sabe, con su
+  `errorSincronizacion`: no figuran en `comunicaciones`, y no es que no tengan.
 
 `consultar_dfe_contenido` con el `id` → `{ comunicacion, contenido }`, donde
 `contenido` trae `body` (el texto; `null` si la comunicación es solo un
@@ -441,7 +518,7 @@ adjunto, sin el archivo).
 ## Liquidaciones de granos
 
 `consultar_liquidaciones_granos` → `{ primariasEmitidas, primariasRecibidas,
-secundariasEmitidas, secundariasRecibidas }`. Solo para CUITs inscriptos en el
+secundariasEmitidas, secundariasRecibidas }`. Solo para clientes inscriptos en el
 SISA. Cada liquidación trae `coe`, `fecha`, `tipoOperacion`, `estado`, el CUIT y
 la denominación de la contraparte (`cuitVendedor` y `denominacionVendedor`, o
 `cuitEmisor` y `denominacionEmisor`), si un ajuste posterior la anuló,
