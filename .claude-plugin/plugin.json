@@ -1,7 +1,7 @@
 {
   "name": "afippi",
   "displayName": "Afippi",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "icon": "./.claude-plugin/icon.png",
   "description": "Consultá desde una conversación la información que Afippi tiene de los clientes de tu estudio contable.",
   "author": {

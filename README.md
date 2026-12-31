@@ -18,8 +18,8 @@ Conectá Afippi con tu cuenta y preguntá por un cliente o por un CUIT:
 - «Armá la posición de IVA de octubre de Pérez SRL.»
 
 Podés nombrar al cliente por su nombre o por su CUIT. El asistente lo busca en
-tu cuenta. Para agregar, editar o eliminar un cliente, entrá a
-[Afippi](https://app.afippi.com): el conector no lo hace.
+tu cuenta. Para agregar, editar o eliminar un cliente, usá la aplicación de
+Afippi.
 
 El conector responde con lo que Afippi sincroniza todos los días para los clientes
 guardados en tu cuenta. Las consultas no ejecutan sincronizaciones.
